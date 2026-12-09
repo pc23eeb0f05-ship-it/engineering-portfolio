@@ -1,0 +1,2880 @@
+<!DOCTYPE html>
+<html lang="en" class="scroll-smooth">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>FurniFind — Find furniture that fits your space, style, and budget</title>
+
+  <!-- Google Fonts: Plus Jakarta Sans & Inter -->
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&family=Plus+Jakarta+Sans:wght@600;700;800&display=swap" rel="stylesheet" />
+
+  <!-- Tailwind CSS -->
+  <script src="https://cdn.tailwindcss.com"></script>
+
+  <!-- FontAwesome Icons -->
+  <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.1/css/all.min.css" />
+
+  <!-- Chart.js -->
+  <script src="https://cdn.jsdelivr.net/npm/chart.js@4.4.1/dist/chart.umd.min.js"></script>
+
+  <!-- Tailwind Custom Design Tokens -->
+  <script>
+    tailwind.config = {
+      theme: {
+        extend: {
+          fontFamily: {
+            sans: ['Inter', 'sans-serif'],
+            display: ['Plus Jakarta Sans', 'sans-serif'],
+          },
+          colors: {
+            alabaster: '#FAF9F6',
+            charcoal: '#1F2421',
+            terracotta: {
+              DEFAULT: '#B86B43',
+              dark: '#9E5834',
+              light: '#F6ECE6',
+            },
+            sage: {
+              DEFAULT: '#3B5249',
+              dark: '#2D3F38',
+              light: '#EAF0ED',
+            },
+            sand: '#E6E3DD',
+          },
+          boxShadow: {
+            card: '0 4px 20px -2px rgba(31, 36, 33, 0.05)',
+            'card-hover': '0 14px 30px -4px rgba(31, 36, 33, 0.10)',
+          }
+        }
+      }
+    };
+  </script>
+
+  <style>
+    body {
+      background-color: #FAF9F6;
+      color: #1F2421;
+      font-family: 'Inter', sans-serif;
+    }
+    h1, h2, h3, h4, .font-display {
+      font-family: 'Plus Jakarta Sans', sans-serif;
+    }
+    /* Custom subtle scrollbars */
+    ::-webkit-scrollbar {
+      width: 8px;
+      height: 8px;
+    }
+    ::-webkit-scrollbar-track {
+      background: #FAF9F6;
+    }
+    ::-webkit-scrollbar-thumb {
+      background: #D2CEC6;
+      border-radius: 9999px;
+    }
+    ::-webkit-scrollbar-thumb:hover {
+      background: #B86B43;
+    }
+    /* Smooth fade-in animation */
+    @keyframes fadeUp {
+      from { opacity: 0; transform: translateY(8px); }
+      to { opacity: 1; transform: translateY(0); }
+    }
+    .animate-fade-up {
+      animation: fadeUp 0.28s ease-out forwards;
+    }
+  </style>
+</head>
+<body class="bg-alabaster text-charcoal antialiased selection:bg-terracotta/20 selection:text-terracotta-dark">
+
+  <!-- Top Trustworthy Demonstration Notice Banner -->
+  <div class="bg-sage text-white text-xs sm:text-sm py-2 px-4 text-center border-b border-sage-dark">
+    <div class="max-w-7xl mx-auto flex flex-wrap items-center justify-center gap-2">
+      <span class="inline-flex items-center gap-1.5 bg-white/15 px-2.5 py-0.5 rounded-full font-medium text-[11px] uppercase tracking-wider">
+        <i class="fa-solid fa-flask"></i> Portfolio Demo
+      </span>
+      <span>Demonstration Dataset: Sample product listings, prices &amp; analytics generated from a structured dataset for portfolio demonstration.</span>
+    </div>
+  </div>
+
+  <!-- Sticky Navigation Bar -->
+  <header id="navbar" class="sticky top-0 z-40 bg-white/95 backdrop-blur-md border-b border-sand transition-shadow duration-200">
+    <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
+      <div class="flex items-center justify-between h-16 sm:h-20">
+        <!-- Logo -->
+        <a href="#home" class="flex items-center gap-2.5 group focus:outline-none">
+          <div class="w-10 h-10 rounded-xl bg-terracotta text-white flex items-center justify-center shadow-sm group-hover:bg-terracotta-dark transition-colors">
+            <i class="fa-solid fa-couch text-lg"></i>
+          </div>
+          <div>
+            <span class="font-display font-extrabold text-xl tracking-tight text-charcoal block leading-none">FurniFind</span>
+            <span class="text-[11px] text-neutral-500 hidden sm:block mt-0.5">Smart Furniture Discovery</span>
+          </div>
+        </a>
+
+        <!-- Desktop Navigation -->
+        <nav class="hidden lg:flex items-center gap-7 text-sm font-medium text-neutral-700">
+          <a href="#home" class="hover:text-terracotta transition-colors">Home</a>
+          <a href="#categories" class="hover:text-terracotta transition-colors">Categories</a>
+          <a href="#browse" class="hover:text-terracotta transition-colors">Browse Furniture</a>
+          <a href="#compare" class="inline-flex items-center gap-1.5 hover:text-terracotta transition-colors">
+            Compare
+            <span id="nav-compare-badge" class="hidden bg-sage text-white text-[11px] font-bold px-2 py-0.5 rounded-full">0</span>
+          </a>
+          <a href="#insights" class="hover:text-terracotta transition-colors">Market Insights</a>
+          <a href="#about" class="hover:text-terracotta transition-colors">About</a>
+        </nav>
+
+        <!-- Action Icons -->
+        <div class="flex items-center gap-2 sm:gap-3">
+          <button onclick="focusHeroSearch()" aria-label="Quick Search" title="Search Furniture" class="p-2.5 rounded-xl text-neutral-600 hover:text-terracotta hover:bg-terracotta-light/60 transition-colors">
+            <i class="fa-solid fa-magnifying-glass text-base"></i>
+          </button>
+
+          <button onclick="toggleWishlistDrawer()" aria-label="Open Wishlist" title="My Wishlist" class="relative p-2.5 rounded-xl text-neutral-600 hover:text-terracotta hover:bg-terracotta-light/60 transition-colors">
+            <i class="fa-regular fa-heart text-lg"></i>
+            <span id="nav-wishlist-badge" class="hidden absolute -top-0.5 -right-0.5 bg-terracotta text-white text-[10px] font-bold w-5 h-5 rounded-full flex items-center justify-center shadow-sm">0</span>
+          </button>
+
+          <!-- Mobile Hamburger -->
+          <button id="mobile-menu-btn" onclick="toggleMobileMenu()" aria-label="Toggle Menu" class="lg:hidden p-2.5 rounded-xl text-charcoal hover:bg-neutral-100 transition-colors">
+            <i class="fa-solid fa-bars text-lg"></i>
+          </button>
+        </div>
+      </div>
+    </div>
+
+    <!-- Mobile Navigation Dropdown -->
+    <div id="mobile-menu" class="hidden lg:hidden bg-white border-b border-sand px-4 pt-2 pb-5 space-y-2 shadow-lg">
+      <a href="#home" onclick="closeMobileMenu()" class="block px-3 py-2.5 rounded-xl text-sm font-medium text-charcoal hover:bg-alabaster">Home</a>
+      <a href="#categories" onclick="closeMobileMenu()" class="block px-3 py-2.5 rounded-xl text-sm font-medium text-charcoal hover:bg-alabaster">Categories</a>
+      <a href="#browse" onclick="closeMobileMenu()" class="block px-3 py-2.5 rounded-xl text-sm font-medium text-charcoal hover:bg-alabaster">Browse Furniture</a>
+      <a href="#compare" onclick="closeMobileMenu()" class="flex items-center justify-between px-3 py-2.5 rounded-xl text-sm font-medium text-charcoal hover:bg-alabaster">
+        <span>Compare Products</span>
+        <span id="mobile-compare-badge" class="bg-sage text-white text-xs font-bold px-2 py-0.5 rounded-full">0</span>
+      </a>
+      <a href="#insights" onclick="closeMobileMenu()" class="block px-3 py-2.5 rounded-xl text-sm font-medium text-charcoal hover:bg-alabaster">Market Insights</a>
+      <a href="#about" onclick="closeMobileMenu()" class="block px-3 py-2.5 rounded-xl text-sm font-medium text-charcoal hover:bg-alabaster">About &amp; Architecture</a>
+    </div>
+  </header>
+
+  <!-- HERO SECTION -->
+  <section id="home" class="relative overflow-hidden pt-10 pb-14 sm:pt-14 sm:pb-20 border-b border-sand bg-gradient-to-b from-white to-alabaster">
+    <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
+      <div class="grid grid-cols-1 lg:grid-cols-12 gap-8 lg:gap-12 items-center mb-10">
+        <!-- Hero Copy -->
+        <div class="lg:col-span-7 space-y-5">
+          <div class="inline-flex items-center gap-2 px-3.5 py-1.5 rounded-full bg-terracotta-light text-terracotta-dark text-xs font-semibold">
+            <i class="fa-solid fa-sliders"></i>
+            <span>Find furniture that fits your space, style, and budget</span>
+          </div>
+          <h1 class="font-display font-extrabold text-3xl sm:text-4xl lg:text-[46px] text-charcoal leading-[1.15] tracking-tight">
+            Find the Right Furniture Without the Search Hassle
+          </h1>
+          <p class="text-neutral-600 text-base sm:text-lg max-w-2xl leading-relaxed">
+            Discover furniture across different categories, compare prices across marketplaces, filter by your exact budget, and find products ranked transparently by value and customer ratings.
+          </p>
+
+          <!-- Quick Search Chips -->
+          <div class="pt-1 flex flex-wrap items-center gap-2 text-xs">
+            <span class="text-neutral-500 font-medium">Popular searches:</span>
+            <button onclick="applyQuickSearch({ search: 'study table', maxPrice: 10000 })" class="px-3 py-1.5 rounded-full bg-white border border-sand hover:border-terracotta text-charcoal font-medium transition-colors shadow-2xs">
+              Study tables under ₹10,000
+            </button>
+            <button onclick="applyQuickSearch({ category: 'Office Chairs', minRating: 4.5 })" class="px-3 py-1.5 rounded-full bg-white border border-sand hover:border-terracotta text-charcoal font-medium transition-colors shadow-2xs">
+              Ergonomic office chairs (4.5★+)
+            </button>
+            <button onclick="applyQuickSearch({ category: 'Sofas', sort: 'rating-desc' })" class="px-3 py-1.5 rounded-full bg-white border border-sand hover:border-terracotta text-charcoal font-medium transition-colors shadow-2xs">
+              Top-rated sofas
+            </button>
+          </div>
+        </div>
+
+        <!-- Hero Visual Showcase -->
+        <div class="lg:col-span-5">
+          <div class="relative rounded-2xl overflow-hidden border border-sand shadow-card bg-white aspect-[16/11]">
+            <img
+              src="https://images.unsplash.com/photo-1555041469-a586c61ea9bc?auto=format&fit=crop&w=1000&q=80"
+              alt="Modern Scandinavian Living Room Sofa"
+              onerror="handleImageFallback(this, 'Modern Living Room')"
+              class="w-full h-full object-cover"
+            />
+            <div class="absolute bottom-3 left-3 right-3 bg-white/95 backdrop-blur-sm border border-sand rounded-xl p-3.5 flex items-center justify-between shadow-sm">
+              <div>
+                <p class="text-[11px] font-semibold uppercase tracking-wider text-sage">Transparent Smart Ranking</p>
+                <p class="text-sm font-bold text-charcoal">36 Curated Items • 3 Marketplaces</p>
+              </div>
+              <a href="#insights" class="text-xs font-semibold text-terracotta hover:text-terracotta-dark inline-flex items-center gap-1">
+                View Insights <i class="fa-solid fa-arrow-right"></i>
+              </a>
+            </div>
+          </div>
+        </div>
+      </div>
+
+      <!-- Prominent Hero Search Bar -->
+      <div class="bg-white rounded-2xl border border-sand shadow-card p-4 sm:p-6">
+        <form id="hero-search-form" onsubmit="handleHeroSearch(event)" class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-12 gap-3.5 items-end">
+          <!-- Keyword -->
+          <div class="sm:col-span-2 lg:col-span-4">
+            <label for="hero-keyword" class="block text-xs font-semibold text-neutral-600 mb-1.5">Search Furniture</label>
+            <div class="relative">
+              <i class="fa-solid fa-magnifying-glass absolute left-3.5 top-1/2 -translate-y-1/2 text-neutral-400 text-sm"></i>
+              <input
+                type="text"
+                id="hero-keyword"
+                placeholder="Search for a study table under ₹10,000..."
+                class="w-full pl-10 pr-3.5 py-2.5 rounded-xl border border-sand bg-alabaster/60 focus:bg-white focus:outline-none focus:ring-2 focus:ring-terracotta/30 focus:border-terracotta text-sm"
+              />
+            </div>
+          </div>
+
+          <!-- Category -->
+          <div class="lg:col-span-2">
+            <label for="hero-category" class="block text-xs font-semibold text-neutral-600 mb-1.5">Category</label>
+            <select id="hero-category" class="w-full px-3 py-2.5 rounded-xl border border-sand bg-alabaster/60 focus:bg-white focus:outline-none focus:ring-2 focus:ring-terracotta/30 focus:border-terracotta text-sm">
+              <option value="All">All Categories</option>
+              <option value="Sofas">Sofas</option>
+              <option value="Beds">Beds</option>
+              <option value="Study Tables">Study Tables</option>
+              <option value="Office Chairs">Office Chairs</option>
+              <option value="Dining Tables">Dining Tables</option>
+              <option value="Wardrobes">Wardrobes</option>
+              <option value="Bookshelves">Bookshelves</option>
+              <option value="TV Units">TV Units</option>
+            </select>
+          </div>
+
+          <!-- Min Price -->
+          <div class="lg:col-span-2">
+            <label for="hero-min-price" class="block text-xs font-semibold text-neutral-600 mb-1.5">Min Price (₹)</label>
+            <input
+              type="number"
+              id="hero-min-price"
+              min="0"
+              step="500"
+              placeholder="e.g. 2000"
+              class="w-full px-3 py-2.5 rounded-xl border border-sand bg-alabaster/60 focus:bg-white focus:outline-none focus:ring-2 focus:ring-terracotta/30 focus:border-terracotta text-sm"
+            />
+          </div>
+
+          <!-- Max Price -->
+          <div class="lg:col-span-2">
+            <label for="hero-max-price" class="block text-xs font-semibold text-neutral-600 mb-1.5">Max Price (₹)</label>
+            <input
+              type="number"
+              id="hero-max-price"
+              min="0"
+              step="500"
+              placeholder="e.g. 15000"
+              class="w-full px-3 py-2.5 rounded-xl border border-sand bg-alabaster/60 focus:bg-white focus:outline-none focus:ring-2 focus:ring-terracotta/30 focus:border-terracotta text-sm"
+            />
+          </div>
+
+          <!-- Min Rating & Submit -->
+          <div class="sm:col-span-2 lg:col-span-2 flex gap-2">
+            <div class="w-1/2 lg:w-auto flex-1">
+              <label for="hero-rating" class="block text-xs font-semibold text-neutral-600 mb-1.5">Rating</label>
+              <select id="hero-rating" class="w-full px-2.5 py-2.5 rounded-xl border border-sand bg-alabaster/60 focus:bg-white focus:outline-none focus:ring-2 focus:ring-terracotta/30 focus:border-terracotta text-sm">
+                <option value="0">Any ★</option>
+                <option value="4.0">4.0★ &amp; up</option>
+                <option value="4.3">4.3★ &amp; up</option>
+                <option value="4.5">4.5★ &amp; up</option>
+              </select>
+            </div>
+          </div>
+
+          <div class="sm:col-span-2 lg:col-span-12 flex justify-end pt-1">
+            <button type="submit" class="w-full sm:w-auto px-7 py-3 rounded-xl bg-terracotta hover:bg-terracotta-dark text-white font-semibold text-sm shadow-sm transition-all inline-flex items-center justify-center gap-2 cursor-pointer">
+              <i class="fa-solid fa-magnifying-glass"></i>
+              <span>Search Furniture</span>
+            </button>
+          </div>
+        </form>
+      </div>
+    </div>
+  </section>
+
+  <!-- POPULAR CATEGORIES -->
+  <section id="categories" class="py-14 sm:py-16 border-b border-sand">
+    <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
+      <div class="flex flex-col sm:flex-row sm:items-end justify-between gap-4 mb-8">
+        <div>
+          <span class="text-xs font-bold uppercase tracking-wider text-terracotta">Explore by Room &amp; Function</span>
+          <h2 class="font-display font-bold text-2xl sm:text-3xl text-charcoal mt-1">Popular Categories</h2>
+        </div>
+        <p class="text-sm text-neutral-600">Select any category to filter the product catalog immediately.</p>
+      </div>
+
+      <div id="category-grid" class="grid grid-cols-2 sm:grid-cols-4 lg:grid-cols-8 gap-3.5 sm:gap-4">
+        <!-- Populated dynamically via JS -->
+      </div>
+    </div>
+  </section>
+
+  <!-- PERSONALIZED SEARCH EXPERIENCE ("Tell us what you're looking for") -->
+  <section id="personalized" class="py-14 sm:py-16 bg-sage-light/55 border-b border-sand">
+    <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
+      <div class="bg-white rounded-2xl border border-sand shadow-card p-6 sm:p-8">
+        <div class="flex flex-col lg:flex-row lg:items-center justify-between gap-4 pb-6 border-b border-sand">
+          <div>
+            <div class="inline-flex items-center gap-1.5 px-3 py-1 rounded-full bg-sage-light text-sage text-xs font-semibold mb-2">
+              <i class="fa-solid fa-compass"></i> Preference-Based Product Ranking
+            </div>
+            <h2 class="font-display font-bold text-2xl sm:text-3xl text-charcoal">Tell us what you're looking for</h2>
+            <p class="text-sm text-neutral-600 mt-1">Adjust your constraints and priority to dynamically score and surface your top 4 matches.</p>
+          </div>
+          <div class="text-xs text-neutral-500 bg-alabaster px-3.5 py-2.5 rounded-xl border border-sand max-w-xs">
+            <strong class="text-charcoal">Transparent Formula:</strong> Weighted score combining budget fit, rating, review volume, and discount.
+          </div>
+        </div>
+
+        <!-- Interactive Preference Controls -->
+        <div class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-5 gap-4 py-6">
+          <div>
+            <label for="pref-category" class="block text-xs font-semibold text-neutral-700 mb-1.5">Furniture Category</label>
+            <select id="pref-category" onchange="updatePersonalizedRecommendations()" class="w-full px-3 py-2.5 rounded-xl border border-sand bg-alabaster/60 text-sm focus:outline-none focus:border-sage">
+              <option value="All">All Categories</option>
+              <option value="Study Tables" selected>Study Tables</option>
+              <option value="Office Chairs">Office Chairs</option>
+              <option value="Sofas">Sofas</option>
+              <option value="Beds">Beds</option>
+              <option value="Dining Tables">Dining Tables</option>
+              <option value="Wardrobes">Wardrobes</option>
+              <option value="Bookshelves">Bookshelves</option>
+              <option value="TV Units">TV Units</option>
+            </select>
+          </div>
+
+          <div>
+            <label for="pref-budget" class="block text-xs font-semibold text-neutral-700 mb-1.5">Max Budget (₹)</label>
+            <select id="pref-budget" onchange="updatePersonalizedRecommendations()" class="w-full px-3 py-2.5 rounded-xl border border-sand bg-alabaster/60 text-sm focus:outline-none focus:border-sage">
+              <option value="6000">Under ₹6,000</option>
+              <option value="12000" selected>Under ₹12,000</option>
+              <option value="20000">Under ₹20,000</option>
+              <option value="35000">Under ₹35,000</option>
+              <option value="100000">Any Budget (Up to ₹1,00,000)</option>
+            </select>
+          </div>
+
+          <div>
+            <label for="pref-rating" class="block text-xs font-semibold text-neutral-700 mb-1.5">Minimum Rating</label>
+            <select id="pref-rating" onchange="updatePersonalizedRecommendations()" class="w-full px-3 py-2.5 rounded-xl border border-sand bg-alabaster/60 text-sm focus:outline-none focus:border-sage">
+              <option value="0">Any Rating</option>
+              <option value="4.0">4.0★ &amp; above</option>
+              <option value="4.3" selected>4.3★ &amp; above</option>
+              <option value="4.6">4.6★ &amp; above</option>
+            </select>
+          </div>
+
+          <div>
+            <label for="pref-style" class="block text-xs font-semibold text-neutral-700 mb-1.5">Preferred Style</label>
+            <select id="pref-style" onchange="updatePersonalizedRecommendations()" class="w-full px-3 py-2.5 rounded-xl border border-sand bg-alabaster/60 text-sm focus:outline-none focus:border-sage">
+              <option value="All" selected>Any Style</option>
+              <option value="Scandinavian">Scandinavian</option>
+              <option value="Modern">Modern</option>
+              <option value="Minimalist">Minimalist</option>
+              <option value="Industrial">Industrial</option>
+              <option value="Classic">Classic</option>
+            </select>
+          </div>
+
+          <div>
+            <label for="pref-priority" class="block text-xs font-semibold text-neutral-700 mb-1.5">Ranking Priority</label>
+            <select id="pref-priority" onchange="updatePersonalizedRecommendations()" class="w-full px-3 py-2.5 rounded-xl border border-sand bg-terracotta-light/60 font-medium text-charcoal text-sm focus:outline-none focus:border-terracotta">
+              <option value="best-value" selected>Best Value (Balanced)</option>
+              <option value="cheapest">Cheapest First</option>
+              <option value="highest-rated">Highest Rated</option>
+            </select>
+          </div>
+        </div>
+
+        <!-- Recommended Results Grid -->
+        <div id="personalized-results" class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-5 pt-2">
+          <!-- Dynamically populated -->
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <!-- BROWSE FURNITURE & FEATURED CATALOG -->
+  <section id="browse" class="py-14 sm:py-16 border-b border-sand">
+    <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
+      <!-- Header & Sort Bar -->
+      <div class="flex flex-col md:flex-row md:items-center justify-between gap-4 mb-6">
+        <div>
+          <span class="text-xs font-bold uppercase tracking-wider text-terracotta">Full Discovery Catalog</span>
+          <h2 class="font-display font-bold text-2xl sm:text-3xl text-charcoal mt-1">Browse Furniture</h2>
+        </div>
+
+        <div class="flex flex-wrap items-center gap-3">
+          <div id="result-count" class="text-sm font-semibold text-charcoal bg-white px-4 py-2 rounded-xl border border-sand">
+            36 products found
+          </div>
+
+          <div class="flex items-center gap-2">
+            <label for="sort-select" class="text-xs font-semibold text-neutral-600 whitespace-nowrap">Sort by:</label>
+            <select id="sort-select" onchange="applyCatalogFilters()" class="px-3.5 py-2 rounded-xl border border-sand bg-white text-sm font-medium text-charcoal focus:outline-none focus:border-terracotta">
+              <option value="relevance">Smart Ranking (Best Match)</option>
+              <option value="price-asc">Price: Low to High</option>
+              <option value="price-desc">Price: High to Low</option>
+              <option value="rating-desc">Highest Rated</option>
+              <option value="reviews-desc">Most Reviewed</option>
+              <option value="discount-desc">Biggest Discount</option>
+            </select>
+          </div>
+        </div>
+      </div>
+
+      <!-- Layout: Filter Sidebar + Product Grid -->
+      <div class="grid grid-cols-1 lg:grid-cols-12 gap-7 items-start">
+        <!-- Filters Sidebar -->
+        <aside class="lg:col-span-3 bg-white rounded-2xl border border-sand shadow-card p-5 space-y-5">
+          <div class="flex items-center justify-between pb-3 border-b border-sand">
+            <h3 class="font-display font-bold text-base text-charcoal flex items-center gap-2">
+              <i class="fa-solid fa-filter text-terracotta text-sm"></i> Filters
+            </h3>
+            <button onclick="resetAllFilters()" class="text-xs font-semibold text-terracotta hover:text-terracotta-dark underline underline-offset-2 cursor-pointer">
+              Clear Filters
+            </button>
+          </div>
+
+          <!-- Keyword Filter -->
+          <div>
+            <label for="filter-keyword" class="block text-xs font-semibold text-neutral-700 mb-1.5">Keyword</label>
+            <input type="text" id="filter-keyword" oninput="applyCatalogFilters()" placeholder="Name, material, style..." class="w-full px-3 py-2 rounded-xl border border-sand bg-alabaster/60 text-sm focus:bg-white focus:outline-none focus:border-terracotta" />
+          </div>
+
+          <!-- Category Filter -->
+          <div>
+            <label for="filter-category" class="block text-xs font-semibold text-neutral-700 mb-1.5">Category</label>
+            <select id="filter-category" onchange="handleCategoryFilterChange()" class="w-full px-3 py-2 rounded-xl border border-sand bg-alabaster/60 text-sm focus:outline-none focus:border-terracotta">
+              <option value="All">All Categories</option>
+              <option value="Sofas">Sofas</option>
+              <option value="Beds">Beds</option>
+              <option value="Study Tables">Study Tables</option>
+              <option value="Office Chairs">Office Chairs</option>
+              <option value="Dining Tables">Dining Tables</option>
+              <option value="Wardrobes">Wardrobes</option>
+              <option value="Bookshelves">Bookshelves</option>
+              <option value="TV Units">TV Units</option>
+            </select>
+          </div>
+
+          <!-- Subcategory Filter -->
+          <div>
+            <label for="filter-subcategory" class="block text-xs font-semibold text-neutral-700 mb-1.5">Subcategory</label>
+            <select id="filter-subcategory" onchange="applyCatalogFilters()" class="w-full px-3 py-2 rounded-xl border border-sand bg-alabaster/60 text-sm focus:outline-none focus:border-terracotta">
+              <option value="All">All Subcategories</option>
+            </select>
+          </div>
+
+          <!-- Price Range -->
+          <div>
+            <label class="block text-xs font-semibold text-neutral-700 mb-1.5">Price Range (₹)</label>
+            <div class="grid grid-cols-2 gap-2">
+              <input type="number" id="filter-min-price" oninput="applyCatalogFilters()" placeholder="Min ₹" min="0" step="500" class="w-full px-2.5 py-2 rounded-xl border border-sand bg-alabaster/60 text-sm focus:bg-white focus:outline-none focus:border-terracotta" />
+              <input type="number" id="filter-max-price" oninput="applyCatalogFilters()" placeholder="Max ₹" min="0" step="500" class="w-full px-2.5 py-2 rounded-xl border border-sand bg-alabaster/60 text-sm focus:bg-white focus:outline-none focus:border-terracotta" />
+            </div>
+          </div>
+
+          <!-- Minimum Rating -->
+          <div>
+            <label for="filter-rating" class="block text-xs font-semibold text-neutral-700 mb-1.5">Minimum Rating</label>
+            <select id="filter-rating" onchange="applyCatalogFilters()" class="w-full px-3 py-2 rounded-xl border border-sand bg-alabaster/60 text-sm focus:outline-none focus:border-terracotta">
+              <option value="0">All Ratings</option>
+              <option value="4.0">4.0★ &amp; above</option>
+              <option value="4.3">4.3★ &amp; above</option>
+              <option value="4.5">4.5★ &amp; above</option>
+              <option value="4.7">4.7★ &amp; above</option>
+            </select>
+          </div>
+
+          <!-- Brand Filter -->
+          <div>
+            <label for="filter-brand" class="block text-xs font-semibold text-neutral-700 mb-1.5">Brand</label>
+            <select id="filter-brand" onchange="applyCatalogFilters()" class="w-full px-3 py-2 rounded-xl border border-sand bg-alabaster/60 text-sm focus:outline-none focus:border-terracotta">
+              <option value="All">All Brands</option>
+            </select>
+          </div>
+
+          <!-- Marketplace Filter -->
+          <div>
+            <label for="filter-marketplace" class="block text-xs font-semibold text-neutral-700 mb-1.5">Marketplace / Source</label>
+            <select id="filter-marketplace" onchange="applyCatalogFilters()" class="w-full px-3 py-2 rounded-xl border border-sand bg-alabaster/60 text-sm focus:outline-none focus:border-terracotta">
+              <option value="All">All Marketplaces</option>
+              <option value="Marketplace A">Marketplace A</option>
+              <option value="Marketplace B">Marketplace B</option>
+              <option value="Marketplace C">Marketplace C</option>
+            </select>
+          </div>
+
+          <!-- Minimum Discount -->
+          <div>
+            <label for="filter-discount" class="block text-xs font-semibold text-neutral-700 mb-1.5">Minimum Discount</label>
+            <select id="filter-discount" onchange="applyCatalogFilters()" class="w-full px-3 py-2 rounded-xl border border-sand bg-alabaster/60 text-sm focus:outline-none focus:border-terracotta">
+              <option value="0">Any Discount</option>
+              <option value="15">15% off or more</option>
+              <option value="25">25% off or more</option>
+              <option value="35">35% off or more</option>
+            </select>
+          </div>
+
+          <button onclick="resetAllFilters()" class="w-full py-2.5 rounded-xl border border-sand bg-alabaster hover:bg-neutral-200/70 text-charcoal font-semibold text-xs transition-colors cursor-pointer">
+            Reset All Filters
+          </button>
+        </aside>
+
+        <!-- Product Results Container -->
+        <div class="lg:col-span-9">
+          <!-- Active Filter Pills -->
+          <div id="active-filter-pills" class="flex flex-wrap gap-2 mb-4"></div>
+
+          <!-- Elegant Loading Indicator -->
+          <div id="catalog-loading" class="hidden py-16 text-center bg-white rounded-2xl border border-sand">
+            <div class="inline-block w-9 h-9 border-4 border-terracotta/25 border-t-terracotta rounded-full animate-spin mb-3"></div>
+            <p class="text-sm font-medium text-neutral-600">Scoring and filtering furniture matches...</p>
+          </div>
+
+          <!-- Product Grid -->
+          <div id="product-grid" class="grid grid-cols-1 sm:grid-cols-2 xl:grid-cols-3 gap-5">
+            <!-- Populated dynamically via JS -->
+          </div>
+
+          <!-- Empty State -->
+          <div id="catalog-empty" class="hidden py-16 px-6 text-center bg-white rounded-2xl border border-sand shadow-card">
+            <div class="w-14 h-14 rounded-2xl bg-terracotta-light text-terracotta mx-auto flex items-center justify-center text-2xl mb-4">
+              <i class="fa-solid fa-box-open"></i>
+            </div>
+            <h3 class="font-display font-bold text-xl text-charcoal">No products found</h3>
+            <p class="text-sm text-neutral-600 max-w-md mx-auto mt-1.5 mb-5">
+              Try adjusting your price range, lowering the minimum rating filter, or clearing active filters to explore more items.
+            </p>
+            <button onclick="resetAllFilters()" class="px-5 py-2.5 rounded-xl bg-terracotta hover:bg-terracotta-dark text-white font-semibold text-sm transition-colors cursor-pointer">
+              Clear All Filters
+            </button>
+          </div>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <!-- SIDE-BY-SIDE PRODUCT COMPARISON SECTION -->
+  <section id="compare" class="py-14 sm:py-16 bg-white border-b border-sand">
+    <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
+      <div class="flex flex-col sm:flex-row sm:items-end justify-between gap-4 mb-8">
+        <div>
+          <span class="text-xs font-bold uppercase tracking-wider text-sage">Side-by-Side Evaluation</span>
+          <h2 class="font-display font-bold text-2xl sm:text-3xl text-charcoal mt-1">Compare Furniture</h2>
+          <p class="text-sm text-neutral-600 mt-1">Compare up to 4 products side by side. Winner attributes are highlighted automatically.</p>
+        </div>
+        <div id="compare-header-actions" class="hidden">
+          <button onclick="clearCompareList()" class="px-4 py-2 rounded-xl border border-sand hover:bg-red-50 hover:text-red-700 hover:border-red-200 text-xs font-semibold text-neutral-700 transition-colors cursor-pointer">
+            <i class="fa-solid fa-trash-can mr-1.5"></i> Clear Comparison
+          </button>
+        </div>
+      </div>
+
+      <!-- Empty Compare State -->
+      <div id="compare-empty" class="rounded-2xl border border-dashed border-sand bg-alabaster/70 p-10 text-center">
+        <div class="w-12 h-12 rounded-xl bg-sage-light text-sage mx-auto flex items-center justify-center text-xl mb-3">
+          <i class="fa-solid fa-scale-balanced"></i>
+        </div>
+        <h3 class="font-display font-bold text-lg text-charcoal">No products selected for comparison</h3>
+        <p class="text-sm text-neutral-600 max-w-md mx-auto mt-1 mb-4">
+          Click <strong>"Compare"</strong> on any product card in the catalog to evaluate price, ratings, reviews, and specifications side by side.
+        </p>
+        <a href="#browse" class="inline-flex items-center gap-2 px-5 py-2.5 rounded-xl bg-sage hover:bg-sage-dark text-white text-sm font-semibold transition-colors">
+          Browse Catalog to Compare
+        </a>
+      </div>
+
+      <!-- Responsive Comparison Table Wrapper -->
+      <div id="compare-table-wrapper" class="hidden overflow-x-auto rounded-2xl border border-sand shadow-card">
+        <table id="compare-table" class="w-full text-left border-collapse min-w-[680px]">
+          <!-- Rendered dynamically via JS -->
+        </table>
+      </div>
+    </div>
+  </section>
+
+  <!-- FURNITURE MARKET INSIGHTS & ANALYTICS DASHBOARD -->
+  <section id="insights" class="py-14 sm:py-16 border-b border-sand">
+    <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
+      <div class="flex flex-col lg:flex-row lg:items-end justify-between gap-4 mb-8">
+        <div>
+          <span class="text-xs font-bold uppercase tracking-wider text-terracotta">Data &amp; Product Analytics</span>
+          <h2 class="font-display font-bold text-2xl sm:text-3xl text-charcoal mt-1">Furniture Market Insights</h2>
+          <p class="text-sm text-neutral-600 mt-1">
+            Automated descriptive statistics and pricing distributions computed directly from the FurniFind product dataset.
+          </p>
+        </div>
+        <div class="inline-flex items-center gap-2 px-3.5 py-2 rounded-xl bg-amber-50 border border-amber-200/80 text-amber-900 text-xs font-medium">
+          <i class="fa-solid fa-circle-info text-amber-600"></i>
+          <span>Insights derived from the demonstration dataset (36 sample products) — not real-world market statistics.</span>
+        </div>
+      </div>
+
+      <!-- KPI Analytics Cards -->
+      <div id="kpi-cards" class="grid grid-cols-2 md:grid-cols-3 lg:grid-cols-6 gap-4 mb-8">
+        <!-- Populated dynamically from dataset -->
+      </div>
+
+      <!-- Charts Grid -->
+      <div class="grid grid-cols-1 lg:grid-cols-12 gap-6">
+        <!-- Chart 1: Average Price by Category (Bar Chart) -->
+        <div class="lg:col-span-7 bg-white rounded-2xl border border-sand shadow-card p-5 sm:p-6">
+          <div class="flex items-center justify-between mb-4">
+            <div>
+              <h3 class="font-display font-bold text-base sm:text-lg text-charcoal">Average Product Price by Category (₹)</h3>
+              <p class="text-xs text-neutral-500">Comparing average price point across all 8 furniture categories</p>
+            </div>
+            <span class="text-[11px] font-semibold px-2.5 py-1 rounded-full bg-alabaster border border-sand text-neutral-600">Demo Dataset</span>
+          </div>
+          <div class="relative h-72 w-full">
+            <canvas id="chart-category-price"></canvas>
+          </div>
+        </div>
+
+        <!-- Chart 2: Marketplace Share (Doughnut Chart) -->
+        <div class="lg:col-span-5 bg-white rounded-2xl border border-sand shadow-card p-5 sm:p-6">
+          <div class="flex items-center justify-between mb-4">
+            <div>
+              <h3 class="font-display font-bold text-base sm:text-lg text-charcoal">Listings by Marketplace Source</h3>
+              <p class="text-xs text-neutral-500">Distribution across Marketplace A, B, and C</p>
+            </div>
+            <span class="text-[11px] font-semibold px-2.5 py-1 rounded-full bg-alabaster border border-sand text-neutral-600">Sample Data</span>
+          </div>
+          <div class="relative h-72 w-full flex items-center justify-center">
+            <canvas id="chart-marketplace-share"></canvas>
+          </div>
+        </div>
+
+        <!-- Chart 3: Average Rating & Discount by Category (Horizontal Bar / Combo) -->
+        <div class="lg:col-span-12 bg-white rounded-2xl border border-sand shadow-card p-5 sm:p-6">
+          <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-2 mb-4">
+            <div>
+              <h3 class="font-display font-bold text-base sm:text-lg text-charcoal">Category Rating &amp; Average Discount Comparison</h3>
+              <p class="text-xs text-neutral-500">Evaluating customer satisfaction (out of 5.0★) alongside average discount percentage by category</p>
+            </div>
+            <span class="text-[11px] font-semibold px-2.5 py-1 rounded-full bg-sage-light text-sage">Calculated Live from JS Dataset</span>
+          </div>
+          <div class="relative h-64 w-full">
+            <canvas id="chart-category-rating"></canvas>
+          </div>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <!-- ABOUT & RECRUITER PROJECT SHOWCASE SECTION -->
+  <section id="about" class="py-14 sm:py-16 bg-white">
+    <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 space-y-12">
+      <!-- Recruiter Showcase Banner -->
+      <div>
+        <div class="max-w-3xl mb-8">
+          <span class="text-xs font-bold uppercase tracking-wider text-sage">Portfolio &amp; Product Architecture</span>
+          <h2 class="font-display font-bold text-2xl sm:text-3xl text-charcoal mt-1">Built as a Data-Driven Product Discovery Project</h2>
+          <p class="text-sm sm:text-base text-neutral-600 mt-2">
+            Designed to demonstrate end-to-end product thinking, consumer UX, structured data modeling, transparent ranking logic, and actionable market analytics.
+          </p>
+        </div>
+
+        <div class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-5">
+          <div class="rounded-2xl border border-sand bg-alabaster/60 p-5">
+            <div class="w-10 h-10 rounded-xl bg-terracotta-light text-terracotta flex items-center justify-center text-lg mb-3.5">
+              <i class="fa-solid fa-magnifying-glass-chart"></i>
+            </div>
+            <h3 class="font-display font-bold text-base text-charcoal">Product Discovery</h3>
+            <p class="text-sm text-neutral-600 mt-1.5 leading-relaxed">
+              Multi-faceted search and dynamic filtering across category, subcategory, budget, brand, and rating.
+            </p>
+          </div>
+
+          <div class="rounded-2xl border border-sand bg-alabaster/60 p-5">
+            <div class="w-10 h-10 rounded-xl bg-sage-light text-sage flex items-center justify-center text-lg mb-3.5">
+              <i class="fa-solid fa-code-compare"></i>
+            </div>
+            <h3 class="font-display font-bold text-base text-charcoal">Price Comparison</h3>
+            <p class="text-sm text-neutral-600 mt-1.5 leading-relaxed">
+              Side-by-side comparison table across marketplaces with automatic highlighting of lowest price and top ratings.
+            </p>
+          </div>
+
+          <div class="rounded-2xl border border-sand bg-alabaster/60 p-5">
+            <div class="w-10 h-10 rounded-xl bg-terracotta-light text-terracotta flex items-center justify-center text-lg mb-3.5">
+              <i class="fa-solid fa-ranking-star"></i>
+            </div>
+            <h3 class="font-display font-bold text-base text-charcoal">Smart Ranking</h3>
+            <p class="text-sm text-neutral-600 mt-1.5 leading-relaxed">
+              Transparent preference-based weighted scoring balancing price fit, customer ratings, review count, and discounts.
+            </p>
+          </div>
+
+          <div class="rounded-2xl border border-sand bg-alabaster/60 p-5">
+            <div class="w-10 h-10 rounded-xl bg-sage-light text-sage flex items-center justify-center text-lg mb-3.5">
+              <i class="fa-solid fa-chart-pie"></i>
+            </div>
+            <h3 class="font-display font-bold text-base text-charcoal">Market Insights</h3>
+            <p class="text-sm text-neutral-600 mt-1.5 leading-relaxed">
+              Transforms structured product catalog data into category pricing benchmarks and marketplace share visualizations.
+            </p>
+          </div>
+        </div>
+      </div>
+
+      <!-- About FurniFind & Technical Stack -->
+      <div class="grid grid-cols-1 lg:grid-cols-12 gap-8 items-start pt-6 border-t border-sand">
+        <div class="lg:col-span-7 space-y-4">
+          <h3 class="font-display font-bold text-xl sm:text-2xl text-charcoal">About FurniFind</h3>
+          <p class="text-sm sm:text-base text-neutral-600 leading-relaxed">
+            <strong>FurniFind</strong> is a furniture discovery and comparison platform designed to simplify online furniture research by combining product filtering, price comparison, ratings, and preference-based ranking in one interface.
+          </p>
+          <div class="grid grid-cols-1 sm:grid-cols-2 gap-4 pt-2">
+            <div class="p-4 rounded-xl bg-alabaster border border-sand">
+              <h4 class="font-display font-bold text-sm text-charcoal mb-1">What problem does it solve?</h4>
+              <p class="text-xs sm:text-sm text-neutral-600 leading-relaxed">
+                Furniture shopping often requires users to search through multiple products, tabs, and marketplaces manually to compare specifications and true value.
+              </p>
+            </div>
+            <div class="p-4 rounded-xl bg-alabaster border border-sand">
+              <h4 class="font-display font-bold text-sm text-charcoal mb-1">What does FurniFind do?</h4>
+              <p class="text-xs sm:text-sm text-neutral-600 leading-relaxed">
+                It organizes structured product data and enables shoppers to discover, shortlist, and compare furniture according to budget, category, ratings, and preferences.
+              </p>
+            </div>
+          </div>
+        </div>
+
+        <div class="lg:col-span-5 bg-alabaster rounded-2xl border border-sand p-6">
+          <h3 class="font-display font-bold text-lg text-charcoal mb-2">Architecture &amp; Technology Stack</h3>
+          <p class="text-xs sm:text-sm text-neutral-600 mb-4 leading-relaxed">
+            Built with a modular frontend data-service layer designed to integrate seamlessly with a Python/Flask REST API and SQL database backend. (Currently running on a structured local JavaScript demonstration dataset.)
+          </p>
+          <div class="flex flex-wrap gap-2">
+            <span class="px-3 py-1.5 rounded-lg bg-white border border-sand text-xs font-semibold text-charcoal">Python</span>
+            <span class="px-3 py-1.5 rounded-lg bg-white border border-sand text-xs font-semibold text-charcoal">Flask</span>
+            <span class="px-3 py-1.5 rounded-lg bg-white border border-sand text-xs font-semibold text-charcoal">SQL</span>
+            <span class="px-3 py-1.5 rounded-lg bg-white border border-sand text-xs font-semibold text-charcoal">Web Scraping</span>
+            <span class="px-3 py-1.5 rounded-lg bg-white border border-sand text-xs font-semibold text-charcoal">Data Processing</span>
+            <span class="px-3 py-1.5 rounded-lg bg-white border border-sand text-xs font-semibold text-charcoal">HTML5</span>
+            <span class="px-3 py-1.5 rounded-lg bg-white border border-sand text-xs font-semibold text-charcoal">CSS3 / Tailwind</span>
+            <span class="px-3 py-1.5 rounded-lg bg-white border border-sand text-xs font-semibold text-charcoal">JavaScript (ES6+)</span>
+          </div>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <!-- FOOTER -->
+  <footer class="bg-charcoal text-neutral-300 py-12 border-t border-neutral-800">
+    <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
+      <div class="flex flex-col md:flex-row items-start md:items-center justify-between gap-6 pb-8 border-b border-neutral-800">
+        <div>
+          <div class="flex items-center gap-2.5">
+            <div class="w-8 h-8 rounded-lg bg-terracotta text-white flex items-center justify-center">
+              <i class="fa-solid fa-couch text-sm"></i>
+            </div>
+            <span class="font-display font-bold text-xl text-white">FurniFind</span>
+          </div>
+          <p class="text-sm text-neutral-400 mt-2">Find furniture that fits your space, style, and budget.</p>
+        </div>
+
+        <nav class="flex flex-wrap gap-6 text-sm font-medium">
+          <a href="#home" class="hover:text-white transition-colors">Home</a>
+          <a href="#browse" class="hover:text-white transition-colors">Browse</a>
+          <a href="#compare" class="hover:text-white transition-colors">Compare</a>
+          <button onclick="toggleWishlistDrawer()" class="hover:text-white transition-colors cursor-pointer">Wishlist</button>
+          <a href="#about" class="hover:text-white transition-colors">About</a>
+        </nav>
+      </div>
+
+      <div class="pt-6 flex flex-col sm:flex-row items-start sm:items-center justify-between gap-3 text-xs text-neutral-400">
+        <div class="flex items-center gap-2">
+          <span class="px-2.5 py-1 rounded-md bg-neutral-800 text-neutral-200 font-semibold">Portfolio Project</span>
+          <span>Demonstration dataset used for display &amp; analytics.</span>
+        </div>
+        <p>Built using Python, Flask, SQL, HTML, CSS &amp; JavaScript</p>
+      </div>
+    </div>
+  </footer>
+
+  <!-- FLOATING COMPARISON TRAY -->
+  <div id="floating-compare-bar" class="hidden fixed bottom-4 left-1/2 -translate-x-1/2 z-30 w-[94%] max-w-3xl bg-charcoal text-white rounded-2xl shadow-2xl border border-neutral-700 px-4 py-3 flex items-center justify-between gap-4 animate-fade-up">
+    <div class="flex items-center gap-3 overflow-x-auto">
+      <span class="text-xs font-bold uppercase tracking-wider text-terracotta-light whitespace-nowrap">
+        Compare (<span id="tray-compare-count">0</span>/4):
+      </span>
+      <div id="tray-compare-items" class="flex items-center gap-2"></div>
+    </div>
+    <div class="flex items-center gap-2 shrink-0">
+      <button onclick="clearCompareList()" class="text-xs text-neutral-400 hover:text-white px-2 py-1.5 cursor-pointer">Clear</button>
+      <a href="#compare" class="px-4 py-2 rounded-xl bg-terracotta hover:bg-terracotta-dark text-white text-xs font-semibold transition-colors whitespace-nowrap">
+        Compare Now
+      </a>
+    </div>
+  </div>
+
+  <!-- PRODUCT DETAIL MODAL -->
+  <div id="product-modal" class="hidden fixed inset-0 z-50 overflow-y-auto bg-charcoal/60 backdrop-blur-xs p-4 sm:p-6 flex items-center justify-center">
+    <div class="relative w-full max-w-4xl bg-white rounded-2xl border border-sand shadow-2xl overflow-hidden animate-fade-up my-auto">
+      <button onclick="closeProductModal()" aria-label="Close Product Modal" class="absolute top-4 right-4 z-10 w-9 h-9 rounded-full bg-white/90 hover:bg-neutral-100 border border-sand text-charcoal flex items-center justify-center shadow-sm cursor-pointer">
+        <i class="fa-solid fa-xmark"></i>
+      </button>
+      <div id="product-modal-content">
+        <!-- Populated dynamically -->
+      </div>
+    </div>
+  </div>
+
+  <!-- MY WISHLIST SLIDE-OVER DRAWER -->
+  <div id="wishlist-drawer-backdrop" class="hidden fixed inset-0 z-50 bg-charcoal/50 backdrop-blur-xs transition-opacity" onclick="closeWishlistDrawer()">
+    <div class="fixed inset-y-0 right-0 w-full max-w-md bg-white shadow-2xl border-l border-sand flex flex-col" onclick="event.stopPropagation()">
+      <div class="p-5 border-b border-sand flex items-center justify-between">
+        <div class="flex items-center gap-2.5">
+          <div class="w-9 h-9 rounded-xl bg-terracotta-light text-terracotta flex items-center justify-center">
+            <i class="fa-solid fa-heart"></i>
+          </div>
+          <div>
+            <h3 class="font-display font-bold text-lg text-charcoal">My Wishlist</h3>
+            <p class="text-xs text-neutral-500">Saved locally in your browser</p>
+          </div>
+        </div>
+        <button onclick="closeWishlistDrawer()" aria-label="Close Wishlist" class="w-9 h-9 rounded-xl hover:bg-neutral-100 text-neutral-600 flex items-center justify-center cursor-pointer">
+          <i class="fa-solid fa-xmark text-lg"></i>
+        </button>
+      </div>
+
+      <div id="wishlist-items-container" class="flex-1 overflow-y-auto p-5 space-y-3.5">
+        <!-- Populated dynamically -->
+      </div>
+
+      <div class="p-4 border-t border-sand bg-alabaster flex items-center justify-between text-xs text-neutral-600">
+        <span id="wishlist-footer-count">0 saved items</span>
+        <button onclick="closeWishlistDrawer()" class="px-4 py-2 rounded-xl bg-charcoal text-white font-semibold cursor-pointer">Continue Browsing</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- NON-INTRUSIVE TOAST NOTIFICATION -->
+  <div id="toast-container" class="fixed top-20 right-4 z-50 space-y-2 pointer-events-none"></div>
+
+  <!-- APPLICATION JAVASCRIPT -->
+  <script>
+    /**
+     * ============================================================================
+     * 1. STRUCTURED DEMONSTRATION DATASET (36 Realistic Indian Rupee Products)
+     * Designed to mirror a Python/Flask + SQL JSON API payload.
+     * ============================================================================
+     */
+    const DEMO_PRODUCTS = [
+      // SOFAS (5)
+      {
+        id: 'FF-101',
+        name: 'NordicHaven 3-Seater Fabric Sofa',
+        category: 'Sofas',
+        subcategory: '3-Seater Sofas',
+        brand: 'NordicHome',
+        style: 'Scandinavian',
+        price: 24999,
+        originalPrice: 34999,
+        discount: 29,
+        rating: 4.7,
+        reviews: 342,
+        marketplace: 'Marketplace A',
+        description: 'Upholstered in breathable oatmeal linen-weave fabric with solid beechwood tapered legs and high-resilience pocket foam cushions.',
+        specs: { Material: 'Linen Blend & Beechwood', Dimensions: '208 x 86 x 82 cm', Seating: '3 Adults', Warranty: '3 Years Frame' },
+        image: 'https://images.unsplash.com/photo-1555041469-a586c61ea9bc?auto=format&fit=crop&w=800&q=80',
+        url: '#demo-listing/FF-101'
+      },
+      {
+        id: 'FF-102',
+        name: 'UrbanLoft Compact 2-Seater Loveseat',
+        category: 'Sofas',
+        subcategory: '2-Seater Sofas',
+        brand: 'UrbanCraft',
+        style: 'Modern',
+        price: 16499,
+        originalPrice: 22999,
+        discount: 28,
+        rating: 4.4,
+        reviews: 198,
+        marketplace: 'Marketplace B',
+        description: 'Space-efficient apartment loveseat featuring stain-resistant terracotta weave upholstery and slim track armrests.',
+        specs: { Material: 'Poly-Cotton & Pine Frame', Dimensions: '152 x 80 x 80 cm', Seating: '2 Adults', Warranty: '2 Years' },
+        image: 'https://images.unsplash.com/photo-1493663284031-b7e3aefcae8e?auto=format&fit=crop&w=800&q=80',
+        url: '#demo-listing/FF-102'
+      },
+      {
+        id: 'FF-103',
+        name: 'Solace L-Shape Reversible Sectional Sofa',
+        category: 'Sofas',
+        subcategory: 'Sectional Sofas',
+        brand: 'ComfortLine',
+        style: 'Modern',
+        price: 36999,
+        originalPrice: 49999,
+        discount: 26,
+        rating: 4.6,
+        reviews: 276,
+        marketplace: 'Marketplace A',
+        description: 'Modular chaise sectional designed for open living rooms with removable washable cushion covers and kiln-dried hardwood frame.',
+        specs: { Material: 'Performance Velvet & Hardwood', Dimensions: '245 x 155 x 84 cm', Seating: '4-5 Adults', Warranty: '3 Years' },
+        image: 'https://images.unsplash.com/photo-1540574163026-643ea20ade25?auto=format&fit=crop&w=800&q=80',
+        url: '#demo-listing/FF-103'
+      },
+      {
+        id: 'FF-104',
+        name: 'Bespoke Accent Lounge Armchair',
+        category: 'Sofas',
+        subcategory: 'Accent Chairs',
+        brand: 'Oak & Loom',
+        style: 'Minimalist',
+        price: 11499,
+        originalPrice: 14999,
+        discount: 23,
+        rating: 4.5,
+        reviews: 114,
+        marketplace: 'Marketplace C',
+        description: 'Sculpted reading armchair with bent-oak armrests and plush bouclé seat pad ideal for bedroom corners or living spaces.',
+        specs: { Material: 'White Oak & Bouclé', Dimensions: '74 x 78 x 79 cm', Seating: '1 Adult', Warranty: '2 Years' },
+        image: 'https://images.unsplash.com/photo-1567538096630-e0c55bd6374c?auto=format&fit=crop&w=800&q=80',
+        url: '#demo-listing/FF-104'
+      },
+      {
+        id: 'FF-105',
+        name: 'MetroFold Sofa Cum Bed with Storage',
+        category: 'Sofas',
+        subcategory: 'Sofa Beds',
+        brand: 'StudioNest',
+        style: 'Minimalist',
+        price: 19999,
+        originalPrice: 28500,
+        discount: 30,
+        rating: 4.3,
+        reviews: 229,
+        marketplace: 'Marketplace B',
+        description: 'Converts smoothly from a 3-seater couch into a queen-sized guest bed with a hidden under-seat bedding compartment.',
+        specs: { Material: 'Woven Polyester & Engineered Wood', Dimensions: '195 x 88 x 85 cm', Seating: '3 Adults', Warranty: '1 Year' },
+        image: 'https://images.unsplash.com/photo-1505693416388-ac5ce068fe85?auto=format&fit=crop&w=800&q=80',
+        url: '#demo-listing/FF-105'
+      },
+
+      // STUDY TABLES (5)
+      {
+        id: 'FF-201',
+        name: 'ErgoDesk Minimalist Oak Study Table',
+        category: 'Study Tables',
+        subcategory: 'Writing Desks',
+        brand: 'Oak & Loom',
+        style: 'Scandinavian',
+        price: 7499,
+        originalPrice: 10999,
+        discount: 32,
+        rating: 4.7,
+        reviews: 418,
+        marketplace: 'Marketplace A',
+        description: 'Clean natural oak-finish tabletop with integrated rear cable management tray and two soft-close stationery drawers.',
+        specs: { Material: 'Engineered Wood & Solid Ash Legs', Dimensions: '120 x 60 x 75 cm', WeightCap: '65 kg', Warranty: '2 Years' },
+        image: 'https://images.unsplash.com/photo-1518455027359-f3f8164ba6bd?auto=format&fit=crop&w=800&q=80',
+        url: '#demo-listing/FF-201'
+      },
+      {
+        id: 'FF-202',
+        name: 'StudioWork Compact Laptop Desk',
+        category: 'Study Tables',
+        subcategory: 'Compact Desks',
+        brand: 'StudioNest',
+        style: 'Minimalist',
+        price: 4499,
+        originalPrice: 6499,
+        discount: 31,
+        rating: 4.4,
+        reviews: 512,
+        marketplace: 'Marketplace B',
+        description: 'Budget-friendly study and WFH desk with powder-coated matte steel frame and scratch-resistant walnut laminate top.',
+        specs: { Material: 'Powder-Coated Steel & MDF', Dimensions: '100 x 50 x 74 cm', WeightCap: '45 kg', Warranty: '1 Year' },
+        image: 'https://images.unsplash.com/photo-1593642632823-8f785ba67e45?auto=format&fit=crop&w=800&q=80',
+        url: '#demo-listing/FF-202'
+      },
+      {
+        id: 'FF-203',
+        name: 'ApexPro Dual-Motor Standing Desk',
+        category: 'Study Tables',
+        subcategory: 'Standing Desks',
+        brand: 'ModLiving',
+        style: 'Modern',
+        price: 18999,
+        originalPrice: 26999,
+        discount: 30,
+        rating: 4.8,
+        reviews: 187,
+        marketplace: 'Marketplace A',
+        description: 'Electric height-adjustable desk (72 cm to 118 cm) with 3 memory presets, anti-collision sensor, and whisper-quiet lift.',
+        specs: { Material: 'Bamboo Top & Alloy Frame', Dimensions: '140 x 70 x 72-118 cm', WeightCap: '90 kg', Warranty: '3 Years Motor' },
+        image: 'https://images.unsplash.com/photo-1595515106969-1ce29566ff1c?auto=format&fit=crop&w=800&q=80',
+        url: '#demo-listing/FF-203'
+      },
+      {
+        id: 'FF-204',
+        name: 'GridIron Industrial Study Desk with Hutch',
+        category: 'Study Tables',
+        subcategory: 'Computer Desks',
+        brand: 'TimberWorks',
+        style: 'Industrial',
+        price: 8999,
+        originalPrice: 12999,
+        discount: 31,
+        rating: 4.5,
+        reviews: 264,
+        marketplace: 'Marketplace C',
+        description: 'Elevated monitor riser shelf plus side storage cubbies engineered for multi-monitor setups and students.',
+        specs: { Material: 'Sheesham Veneer & Matte Iron', Dimensions: '125 x 60 x 90 cm', WeightCap: '70 kg', Warranty: '2 Years' },
+        image: 'https://images.unsplash.com/photo-1505330622279-bf7d7fc918f4?auto=format&fit=crop&w=800&q=80',
+        url: '#demo-listing/FF-204'
+      },
+      {
+        id: 'FF-205',
+        name: 'FoldEase Wall-Mounted Drop-Leaf Desk',
+        category: 'Study Tables',
+        subcategory: 'Compact Desks',
+        brand: 'UrbanCraft',
+        style: 'Minimalist',
+        price: 3799,
+        originalPrice: 5299,
+        discount: 28,
+        rating: 4.1,
+        reviews: 143,
+        marketplace: 'Marketplace B',
+        description: 'Folds flat against the wall when not in use, creating an instant workstation in compact bedrooms or studio apartments.',
+        specs: { Material: 'Birch Plywood & Steel Hinges', Dimensions: '80 x 48 x 75 cm', WeightCap: '30 kg', Warranty: '1 Year' },
+        image: 'https://images.unsplash.com/photo-1524758631624-e2822e304c36?auto=format&fit=crop&w=800&q=80',
+        url: '#demo-listing/FF-205'
+      },
+
+      // OFFICE CHAIRS (5)
+      {
+        id: 'FF-301',
+        name: 'AeroMesh Pro Ergonomic Task Chair',
+        category: 'Office Chairs',
+        subcategory: 'Ergonomic Chairs',
+        brand: 'ComfortLine',
+        style: 'Modern',
+        price: 8499,
+        originalPrice: 12999,
+        discount: 35,
+        rating: 4.7,
+        reviews: 620,
+        marketplace: 'Marketplace A',
+        description: 'Dynamic adaptive lumbar support, breathable Korean mesh back, 3D adjustable armrests, and synchro-tilt lock mechanism.',
+        specs: { Material: 'Elastomer Mesh & Nylon Base', MaxLoad: '120 kg', Adjustments: 'Height, Tilt, 3D Arms, Lumbar', Warranty: '3 Years' },
+        image: 'https://images.unsplash.com/photo-1580480055273-228ff5388ef8?auto=format&fit=crop&w=800&q=80',
+        url: '#demo-listing/FF-301'
+      },
+      {
+        id: 'FF-302',
+        name: 'VertebraHigh Executive Headrest Chair',
+        category: 'Office Chairs',
+        subcategory: 'High-Back Chairs',
+        brand: 'ModLiving',
+        style: 'Modern',
+        price: 11999,
+        originalPrice: 16999,
+        discount: 29,
+        rating: 4.6,
+        reviews: 315,
+        marketplace: 'Marketplace B',
+        description: 'Full-spine support with 2D neck headrest, molded cold-cure foam seat cushion, and heavy-duty aluminum wheelbase.',
+        specs: { Material: 'Mesh Back & Molded Foam Seat', MaxLoad: '135 kg', Adjustments: '4-Position Recline & Headrest', Warranty: '3 Years' },
+        image: 'https://images.unsplash.com/photo-1505843490538-5133c6c7d0e1?auto=format&fit=crop&w=800&q=80',
+        url: '#demo-listing/FF-302'
+      },
+      {
+        id: 'FF-303',
+        name: 'WorkLite Mid-Back Mesh Study Chair',
+        category: 'Office Chairs',
+        subcategory: 'Task Chairs',
+        brand: 'StudioNest',
+        style: 'Minimalist',
+        price: 4299,
+        originalPrice: 6299,
+        discount: 32,
+        rating: 4.3,
+        reviews: 485,
+        marketplace: 'Marketplace C',
+        description: 'Lightweight everyday desk chair with curved lumbar rib, smooth PU casters safe for wooden floors, and pneumatic height lift.',
+        specs: { Material: 'Breathable Mesh & PP Frame', MaxLoad: '100 kg', Adjustments: 'Seat Height & Rocking Tension', Warranty: '1 Year' },
+        image: 'https://images.unsplash.com/photo-1592078615290-033ee584e267?auto=format&fit=crop&w=800&q=80',
+        url: '#demo-listing/FF-303'
+      },
+      {
+        id: 'FF-304',
+        name: 'ScandiSoft Fabric Home-Office Swivel Chair',
+        category: 'Office Chairs',
+        subcategory: 'Accent Task Chairs',
+        brand: 'NordicHome',
+        style: 'Scandinavian',
+        price: 6999,
+        originalPrice: 9499,
+        discount: 26,
+        rating: 4.5,
+        reviews: 174,
+        marketplace: 'Marketplace A',
+        description: 'Blends warm residential aesthetics with ergonomic swivel comfort, wrapped in soft sage-grey woven upholstery.',
+        specs: { Material: 'Woven Fabric & Matte Steel Base', MaxLoad: '110 kg', Adjustments: '360° Swivel & Gas Lift', Warranty: '2 Years' },
+        image: 'https://images.unsplash.com/photo-1519947486511-46149fa0a254?auto=format&fit=crop&w=800&q=80',
+        url: '#demo-listing/FF-304'
+      },
+      {
+        id: 'FF-305',
+        name: 'PosturePro Kneeling & Active Stool',
+        category: 'Office Chairs',
+        subcategory: 'Ergonomic Chairs',
+        brand: 'ComfortLine',
+        style: 'Modern',
+        price: 5499,
+        originalPrice: 7499,
+        discount: 27,
+        rating: 4.2,
+        reviews: 96,
+        marketplace: 'Marketplace B',
+        description: 'Encourages natural upright spinal alignment and core engagement for alternating sitting posture throughout the workday.',
+        specs: { Material: 'High-Density Foam & Birch Frame', MaxLoad: '110 kg', Adjustments: 'Angle & Height', Warranty: '1 Year' },
+        image: 'https://images.unsplash.com/photo-1586023492125-27b2c045efd7?auto=format&fit=crop&w=800&q=80',
+        url: '#demo-listing/FF-305'
+      },
+
+      // BEDS (5)
+      {
+        id: 'FF-401',
+        name: 'Kyoto Low-Profile Solid Oak Queen Bed',
+        category: 'Beds',
+        subcategory: 'Queen Beds',
+        brand: 'Oak & Loom',
+        style: 'Scandinavian',
+        price: 26999,
+        originalPrice: 36999,
+        discount: 27,
+        rating: 4.8,
+        reviews: 289,
+        marketplace: 'Marketplace A',
+        description: 'Crafted from kiln-dried solid oak with chamfered edges, noise-free slatted mattress support, and angled headboard.',
+        specs: { Material: '100% Solid White Oak', MattressSize: 'Queen (78 x 60 in)', Storage: 'Open Under-Bed Clearance', Warranty: '5 Years' },
+        image: 'https://images.unsplash.com/photo-1505693314120-0d443867891c?auto=format&fit=crop&w=800&q=80',
+        url: '#demo-listing/FF-401'
+      },
+      {
+        id: 'FF-402',
+        name: 'VaultBox Hydraulic Storage King Bed',
+        category: 'Beds',
+        subcategory: 'King Beds',
+        brand: 'UrbanCraft',
+        style: 'Modern',
+        price: 31999,
+        originalPrice: 44999,
+        discount: 29,
+        rating: 4.6,
+        reviews: 354,
+        marketplace: 'Marketplace B',
+        description: 'Heavy-duty gas-strut hydraulic lift reveals full-perimeter compartmentalized storage underneath a tufted upholstered headboard.',
+        specs: { Material: 'Engineered Wood & Linen Headboard', MattressSize: 'King (78 x 72 in)', Storage: 'Full Hydraulic Box', Warranty: '3 Years' },
+        image: 'https://images.unsplash.com/photo-1522771739844-6a9f6d5f14af?auto=format&fit=crop&w=800&q=80',
+        url: '#demo-listing/FF-402'
+      },
+      {
+        id: 'FF-403',
+        name: 'Malabar Sheesham Wood Queen Bed',
+        category: 'Beds',
+        subcategory: 'Queen Beds',
+        brand: 'TimberWorks',
+        style: 'Classic',
+        price: 22499,
+        originalPrice: 29999,
+        discount: 25,
+        rating: 4.5,
+        reviews: 211,
+        marketplace: 'Marketplace C',
+        description: 'Hand-finished Indian rosewood frame highlighting natural grain patterns with reinforced center support beam.',
+        specs: { Material: 'Solid Sheesham Wood', MattressSize: 'Queen (78 x 60 in)', Storage: 'None', Warranty: '5 Years' },
+        image: 'https://images.unsplash.com/photo-1540518614846-7eded433c457?auto=format&fit=crop&w=800&q=80',
+        url: '#demo-listing/FF-403'
+      },
+      {
+        id: 'FF-404',
+        name: 'StudioSingle Minimalist Metal Platform Bed',
+        category: 'Beds',
+        subcategory: 'Single Beds',
+        brand: 'StudioNest',
+        style: 'Industrial',
+        price: 9499,
+        originalPrice: 13499,
+        discount: 30,
+        rating: 4.3,
+        reviews: 178,
+        marketplace: 'Marketplace B',
+        description: 'Squeak-free welded steel platform bed with 32 cm under-bed storage clearance and quick 20-minute assembly.',
+        specs: { Material: 'Powder-Coated Carbon Steel', MattressSize: 'Single (75 x 36 in)', Storage: '32 cm Under-bed', Warranty: '2 Years' },
+        image: 'https://images.unsplash.com/photo-1560185893-a55cbc8c57e8?auto=format&fit=crop&w=800&q=80',
+        url: '#demo-listing/FF-404'
+      },
+      {
+        id: 'FF-405',
+        name: 'HyggeTuft Upholstered Queen Bed Frame',
+        category: 'Beds',
+        subcategory: 'Queen Beds',
+        brand: 'NordicHome',
+        style: 'Scandinavian',
+        price: 19499,
+        originalPrice: 26999,
+        discount: 28,
+        rating: 4.4,
+        reviews: 146,
+        marketplace: 'Marketplace A',
+        description: 'Soft padded headboard in warm sand fabric supported by solid rubberwood legs and closely spaced birch slats.',
+        specs: { Material: 'Woven Fabric & Rubberwood', MattressSize: 'Queen (78 x 60 in)', Storage: 'Open Clearance', Warranty: '2 Years' },
+        image: 'https://images.unsplash.com/photo-1588046130717-0eb0c9a3ba15?auto=format&fit=crop&w=800&q=80',
+        url: '#demo-listing/FF-405'
+      },
+
+      // DINING TABLES (4)
+      {
+        id: 'FF-501',
+        name: 'Aarhus 4-Seater Solid Oak Dining Set',
+        category: 'Dining Tables',
+        subcategory: '4-Seater Sets',
+        brand: 'NordicHome',
+        style: 'Scandinavian',
+        price: 21999,
+        originalPrice: 29999,
+        discount: 27,
+        rating: 4.7,
+        reviews: 205,
+        marketplace: 'Marketplace A',
+        description: 'Includes a 135 cm rectangular oak table and 4 contoured spindle-back dining chairs with water-resistant matte lacquer.',
+        specs: { Material: 'Solid Oak & Veneer Top', Seating: '4 Persons', Dimensions: '135 x 80 x 75 cm', Warranty: '3 Years' },
+        image: 'https://images.unsplash.com/photo-1617806118233-18e1de247200?auto=format&fit=crop&w=800&q=80',
+        url: '#demo-listing/FF-501'
+      },
+      {
+        id: 'FF-502',
+        name: 'Heritage 6-Seater Sheesham Dining Table',
+        category: 'Dining Tables',
+        subcategory: '6-Seater Tables',
+        brand: 'TimberWorks',
+        style: 'Classic',
+        price: 24999,
+        originalPrice: 33999,
+        discount: 26,
+        rating: 4.6,
+        reviews: 164,
+        marketplace: 'Marketplace C',
+        description: 'Generously proportioned family dining table built from seasoned Sheesham wood with mortise-and-tenon joinery.',
+        specs: { Material: 'Solid Sheesham Wood', Seating: '6 Persons', Dimensions: '175 x 90 x 76 cm', Warranty: '5 Years' },
+        image: 'https://images.unsplash.com/photo-1577140917170-285929fb55b7?auto=format&fit=crop&w=800&q=80',
+        url: '#demo-listing/FF-502'
+      },
+      {
+        id: 'FF-503',
+        name: 'BistroRound Compact 2-4 Seater Table',
+        category: 'Dining Tables',
+        subcategory: 'Round Tables',
+        brand: 'StudioNest',
+        style: 'Minimalist',
+        price: 9999,
+        originalPrice: 13999,
+        discount: 29,
+        rating: 4.4,
+        reviews: 138,
+        marketplace: 'Marketplace B',
+        description: 'Pedestal round dining table ideal for breakfast nooks and compact urban dining areas without sharp corners.',
+        specs: { Material: 'Ash Veneer Top & Steel Pedestal', Seating: '2-4 Persons', Dimensions: '95 cm Diameter x 75 cm', Warranty: '2 Years' },
+        image: 'https://images.unsplash.com/photo-1530018607912-eff2daa1bac4?auto=format&fit=crop&w=800&q=80',
+        url: '#demo-listing/FF-503'
+      },
+      {
+        id: 'FF-504',
+        name: 'Foundry Sintered Stone & Iron Dining Table',
+        category: 'Dining Tables',
+        subcategory: '6-Seater Tables',
+        brand: 'ModLiving',
+        style: 'Industrial',
+        price: 29499,
+        originalPrice: 39999,
+        discount: 26,
+        rating: 4.7,
+        reviews: 92,
+        marketplace: 'Marketplace A',
+        description: 'Heat-proof, scratch-resistant matte travertine sintered stone tabletop paired with architectural black steel legs.',
+        specs: { Material: 'Sintered Stone & Carbon Steel', Seating: '6 Persons', Dimensions: '160 x 85 x 75 cm', Warranty: '3 Years' },
+        image: 'https://images.unsplash.com/photo-1595428774223-ef52624120d2?auto=format&fit=crop&w=800&q=80',
+        url: '#demo-listing/FF-504'
+      },
+
+      // WARDROBES (4)
+      {
+        id: 'FF-601',
+        name: 'Lumina 3-Door Sliding Wardrobe with Mirror',
+        category: 'Wardrobes',
+        subcategory: 'Sliding Wardrobes',
+        brand: 'UrbanCraft',
+        style: 'Modern',
+        price: 27999,
+        originalPrice: 38999,
+        discount: 28,
+        rating: 4.5,
+        reviews: 243,
+        marketplace: 'Marketplace A',
+        description: 'Smooth aluminum-track sliding doors save floor clearance while offering dual hanging rails, 6 shelves, and lockable drawers.',
+        specs: { Material: 'E1 Engineered Wood & Full Mirror', Doors: '3 Sliding Doors', Dimensions: '180 x 58 x 205 cm', Warranty: '2 Years' },
+        image: 'https://images.unsplash.com/photo-1595428774223-ef52624120d2?auto=format&fit=crop&w=800&q=80',
+        url: '#demo-listing/FF-601'
+      },
+      {
+        id: 'FF-602',
+        name: 'Oslo 2-Door Hinged Scandinavian Wardrobe',
+        category: 'Wardrobes',
+        subcategory: '2-Door Wardrobes',
+        brand: 'NordicHome',
+        style: 'Scandinavian',
+        price: 15999,
+        originalPrice: 21999,
+        discount: 27,
+        rating: 4.4,
+        reviews: 169,
+        marketplace: 'Marketplace B',
+        description: 'Matte alabaster white doors accented with solid oak handles and elevated legs for easy floor cleaning underneath.',
+        specs: { Material: 'Moisture-Resistant MDF & Oak', Doors: '2 Soft-Close Hinged', Dimensions: '100 x 55 x 195 cm', Warranty: '2 Years' },
+        image: 'https://images.unsplash.com/photo-1558997519-83ea9252edf8?auto=format&fit=crop&w=800&q=80',
+        url: '#demo-listing/FF-602'
+      },
+      {
+        id: 'FF-603',
+        name: 'TeakCraft Solid Wood 2-Door Armoire',
+        category: 'Wardrobes',
+        subcategory: '2-Door Wardrobes',
+        brand: 'TimberWorks',
+        style: 'Classic',
+        price: 33499,
+        originalPrice: 43999,
+        discount: 24,
+        rating: 4.8,
+        reviews: 118,
+        marketplace: 'Marketplace C',
+        description: 'Heirloom-grade solid wood wardrobe featuring brass hardware, cedar-lined drawer base, and adjustable interior shelving.',
+        specs: { Material: 'Solid Teak & Sheesham Wood', Doors: '2 Hinged Doors + 2 Drawers', Dimensions: '115 x 58 x 198 cm', Warranty: '5 Years' },
+        image: 'https://images.unsplash.com/photo-1595515106969-1ce29566ff1c?auto=format&fit=crop&w=800&q=80',
+        url: '#demo-listing/FF-603'
+      },
+      {
+        id: 'FF-604',
+        name: 'ModRack Open-Concept Garment Organizer',
+        category: 'Wardrobes',
+        subcategory: 'Open Wardrobes',
+        brand: 'StudioNest',
+        style: 'Industrial',
+        price: 6499,
+        originalPrice: 8999,
+        discount: 28,
+        rating: 4.2,
+        reviews: 204,
+        marketplace: 'Marketplace B',
+        description: 'Modular steel and walnut-shelf open closet system ideal for renters, walk-in closets, or guest bedrooms.',
+        specs: { Material: 'Matte Steel Frame & Laminate', Doors: 'Open Frame (5 Shelves + Rail)', Dimensions: '120 x 45 x 180 cm', Warranty: '1 Year' },
+        image: 'https://images.unsplash.com/photo-1558997519-83ea9252edf8?auto=format&fit=crop&w=800&q=80',
+        url: '#demo-listing/FF-604'
+      },
+
+      // BOOKSHELVES (4)
+      {
+        id: 'FF-701',
+        name: 'Fjord 5-Tier Ladder Bookshelf',
+        category: 'Bookshelves',
+        subcategory: 'Ladder Shelves',
+        brand: 'Oak & Loom',
+        style: 'Scandinavian',
+        price: 5999,
+        originalPrice: 8499,
+        discount: 29,
+        rating: 4.6,
+        reviews: 332,
+        marketplace: 'Marketplace A',
+        description: 'A-frame leaning bookcase in natural oak finish with gradually deepening shelves for books, plants, and ceramics.',
+        specs: { Material: 'Solid Oak Frame & Veneer Shelves', Tiers: '5 Open Shelves', Dimensions: '65 x 38 x 172 cm', Warranty: '2 Years' },
+        image: 'https://images.unsplash.com/photo-1594620302200-9a762244a156?auto=format&fit=crop&w=800&q=80',
+        url: '#demo-listing/FF-701'
+      },
+      {
+        id: 'FF-702',
+        name: 'GridCube 8-Compartment Modular Bookcase',
+        category: 'Bookshelves',
+        subcategory: 'Cube Organizers',
+        brand: 'StudioNest',
+        style: 'Minimalist',
+        price: 4999,
+        originalPrice: 6999,
+        discount: 29,
+        rating: 4.4,
+        reviews: 410,
+        marketplace: 'Marketplace B',
+        description: 'Can be positioned vertically as a tall bookcase or horizontally as a room divider/credenza with anti-tip wall anchor.',
+        specs: { Material: 'High-Density Engineered Wood', Tiers: '8 Cubbies (4x2)', Dimensions: '76 x 32 x 146 cm', Warranty: '1 Year' },
+        image: 'https://images.unsplash.com/photo-1507842217343-583bb7270b66?auto=format&fit=crop&w=800&q=80',
+        url: '#demo-listing/FF-702'
+      },
+      {
+        id: 'FF-703',
+        name: 'IronWood 6-Shelf Tall Library Rack',
+        category: 'Bookshelves',
+        subcategory: 'Open Bookcases',
+        brand: 'TimberWorks',
+        style: 'Industrial',
+        price: 8499,
+        originalPrice: 11999,
+        discount: 29,
+        rating: 4.7,
+        reviews: 195,
+        marketplace: 'Marketplace C',
+        description: 'Heavy-duty X-brace steel frame paired with thick rustic walnut planks capable of holding 25 kg per shelf.',
+        specs: { Material: 'Teak-Finish Wood & Iron Frame', Tiers: '6 Wide Shelves', Dimensions: '90 x 34 x 185 cm', Warranty: '3 Years' },
+        image: 'https://images.unsplash.com/photo-1524758631624-e2822e304c36?auto=format&fit=crop&w=800&q=80',
+        url: '#demo-listing/FF-703'
+      },
+      {
+        id: 'FF-704',
+        name: 'CornerTurn Space-Saving 4-Tier Shelf',
+        category: 'Bookshelves',
+        subcategory: 'Corner Shelves',
+        brand: 'UrbanCraft',
+        style: 'Modern',
+        price: 3499,
+        originalPrice: 4999,
+        discount: 30,
+        rating: 4.2,
+        reviews: 158,
+        marketplace: 'Marketplace A',
+        description: '90-degree radial corner stand designed to turn unused room corners into functional display and book storage.',
+        specs: { Material: 'Engineered Wood', Tiers: '4 Radial Tiers', Dimensions: '42 x 42 x 135 cm', Warranty: '1 Year' },
+        image: 'https://images.unsplash.com/photo-1594620302200-9a762244a156?auto=format&fit=crop&w=800&q=80',
+        url: '#demo-listing/FF-704'
+      },
+
+      // TV UNITS (4)
+      {
+        id: 'FF-801',
+        name: 'Copenhagen Low-Board Media Console (Up to 65")',
+        category: 'TV Units',
+        subcategory: 'Floor TV Stands',
+        brand: 'NordicHome',
+        style: 'Scandinavian',
+        price: 10999,
+        originalPrice: 15499,
+        discount: 29,
+        rating: 4.7,
+        reviews: 287,
+        marketplace: 'Marketplace A',
+        description: 'Mid-century inspired media unit with slatted tambour sliding doors, concealed wire cutouts, and solid oak legs.',
+        specs: { Material: 'Oak Veneer & Solid Oak Legs', TVSize: 'Up to 65 Inches', Dimensions: '160 x 40 x 52 cm', Warranty: '2 Years' },
+        image: 'https://images.unsplash.com/photo-1593359677879-a4bb92f829d1?auto=format&fit=crop&w=800&q=80',
+        url: '#demo-listing/FF-801'
+      },
+      {
+        id: 'FF-802',
+        name: 'FloatMount Wall-Hung Entertainment Unit',
+        category: 'TV Units',
+        subcategory: 'Wall-Mounted Units',
+        brand: 'StudioNest',
+        style: 'Minimalist',
+        price: 5499,
+        originalPrice: 7999,
+        discount: 31,
+        rating: 4.3,
+        reviews: 319,
+        marketplace: 'Marketplace B',
+        description: 'Floating wall-mounted console with two drop-down router/set-top box cabinets and clean cable pass-through channels.',
+        specs: { Material: 'Matte Laminate Engineered Wood', TVSize: 'Up to 55 Inches', Dimensions: '140 x 30 x 28 cm', Warranty: '1 Year' },
+        image: 'https://images.unsplash.com/photo-1555041469-a586c61ea9bc?auto=format&fit=crop&w=800&q=80',
+        url: '#demo-listing/FF-802'
+      },
+      {
+        id: 'FF-803',
+        name: 'Malnad Solid Sheesham Media Credenza',
+        category: 'TV Units',
+        subcategory: 'Floor TV Stands',
+        brand: 'TimberWorks',
+        style: 'Classic',
+        price: 14999,
+        originalPrice: 19999,
+        discount: 25,
+        rating: 4.6,
+        reviews: 152,
+        marketplace: 'Marketplace C',
+        description: 'Handcrafted solid wood TV cabinet with two side drawers and central open console shelf for soundbars and consoles.',
+        specs: { Material: '100% Solid Sheesham Wood', TVSize: 'Up to 65 Inches', Dimensions: '150 x 42 x 55 cm', Warranty: '5 Years' },
+        image: 'https://images.unsplash.com/photo-1593359677879-a4bb92f829d1?auto=format&fit=crop&w=800&q=80',
+        url: '#demo-listing/FF-803'
+      },
+      {
+        id: 'FF-804',
+        name: 'Linea Matte Charcoal & Walnut TV Stand',
+        category: 'TV Units',
+        subcategory: 'Floor TV Stands',
+        brand: 'ModLiving',
+        style: 'Modern',
+        price: 8999,
+        originalPrice: 12499,
+        discount: 28,
+        rating: 4.5,
+        reviews: 211,
+        marketplace: 'Marketplace A',
+        description: 'Two-tone contemporary TV console featuring soft-close push-to-open doors and brushed brass accent legs.',
+        specs: { Material: 'Engineered Wood & Steel Base', TVSize: 'Up to 60 Inches', Dimensions: '150 x 38 x 50 cm', Warranty: '2 Years' },
+        image: 'https://images.unsplash.com/photo-1567016432779-094069958ea5?auto=format&fit=crop&w=800&q=80',
+        url: '#demo-listing/FF-804'
+      }
+    ];
+
+    const CATEGORY_META = [
+      { name: 'Sofas', icon: 'fa-couch', image: 'https://images.unsplash.com/photo-1555041469-a586c61ea9bc?auto=format&fit=crop&w=400&q=75' },
+      { name: 'Beds', icon: 'fa-bed', image: 'https://images.unsplash.com/photo-1505693314120-0d443867891c?auto=format&fit=crop&w=400&q=75' },
+      { name: 'Study Tables', icon: 'fa-laptop', image: 'https://images.unsplash.com/photo-1518455027359-f3f8164ba6bd?auto=format&fit=crop&w=400&q=75' },
+      { name: 'Office Chairs', icon: 'fa-chair', image: 'https://images.unsplash.com/photo-1580480055273-228ff5388ef8?auto=format&fit=crop&w=400&q=75' },
+      { name: 'Dining Tables', icon: 'fa-utensils', image: 'https://images.unsplash.com/photo-1617806118233-18e1de247200?auto=format&fit=crop&w=400&q=75' },
+      { name: 'Wardrobes', icon: 'fa-door-closed', image: 'https://images.unsplash.com/photo-1558997519-83ea9252edf8?auto=format&fit=crop&w=400&q=75' },
+      { name: 'Bookshelves', icon: 'fa-book-open', image: 'https://images.unsplash.com/photo-1594620302200-9a762244a156?auto=format&fit=crop&w=400&q=75' },
+      { name: 'TV Units', icon: 'fa-tv', image: 'https://images.unsplash.com/photo-1593359677879-a4bb92f829d1?auto=format&fit=crop&w=400&q=75' },
+    ];
+
+    /**
+     * ============================================================================
+     * 2. BACKEND-READY API SERVICE & TRANSPARENT SMART RANKING ENGINE
+     * Structured so `fetchProducts()` can easily be swapped with `fetch('/api/products')`
+     * from a Python/Flask + SQL backend without modifying UI rendering code.
+     * ============================================================================
+     */
+    const DataService = {
+      async fetchProducts() {
+        // Simulates clean async API contract ready for Python/Flask endpoint
+        return Promise.resolve([...DEMO_PRODUCTS]);
+      },
+
+      calculateSmartScore(product, context = {}) {
+        // Transparent Preference-Based Scoring (0 - 100 scale)
+        // 1. Rating component (up to 38 pts)
+        const ratingScore = Math.max(0, ((product.rating - 3.5) / 1.5) * 38);
+
+        // 2. Social proof / review volume component (up to 22 pts, log-scaled)
+        const reviewScore = Math.min(22, (Math.log10(product.reviews + 1) / Math.log10(650)) * 22);
+
+        // 3. Discount value component (up to 20 pts)
+        const discountScore = Math.min(20, (product.discount / 40) * 20);
+
+        // 4. Budget compatibility / price efficiency (up to 20 pts)
+        let budgetScore = 14;
+        if (context.maxPrice && context.maxPrice > 0) {
+          if (product.price <= context.maxPrice) {
+            // Reward fitting comfortably within budget without sacrificing quality
+            const ratio = product.price / context.maxPrice;
+            budgetScore = 14 + (1 - Math.abs(0.75 - ratio)) * 6;
+          } else {
+            budgetScore = 0;
+          }
+        } else {
+          // General price competitiveness relative to dataset range
+          budgetScore = Math.max(6, 20 - (product.price / 45000) * 12);
+        }
+
+        // 5. Keyword relevance boost if user searched a term
+        let relevanceBoost = 0;
+        if (context.keyword && context.keyword.trim() !== '') {
+          const kw = context.keyword.toLowerCase();
+          if (product.name.toLowerCase().includes(kw)) relevanceBoost += 8;
+          if (product.category.toLowerCase().includes(kw)) relevanceBoost += 5;
+        }
+
+        const total = Math.min(99, Math.round(ratingScore + reviewScore + discountScore + budgetScore + relevanceBoost));
+        return total;
+      },
+
+      getSmartBadge(product, smartScore) {
+        if (product.rating >= 4.7 && product.reviews >= 250) {
+          return { label: 'Highly Rated', classes: 'bg-sage text-white', icon: 'fa-star' };
+        }
+        if (smartScore >= 82 && product.discount >= 28) {
+          return { label: 'Best Value', classes: 'bg-terracotta text-white', icon: 'fa-award' };
+        }
+        if (product.price <= 7500 && product.rating >= 4.2) {
+          return { label: 'Budget Pick', classes: 'bg-amber-600 text-white', icon: 'fa-tag' };
+        }
+        if (product.reviews >= 300) {
+          return { label: 'Popular Choice', classes: 'bg-charcoal text-white', icon: 'fa-fire' };
+        }
+        return { label: 'Verified Match', classes: 'bg-neutral-700 text-white', icon: 'fa-check' };
+      },
+
+      computeMarketStats(products) {
+        const totalProducts = products.length;
+        const categories = [...new Set(products.map(p => p.category))];
+        const avgRating = (products.reduce((acc, p) => acc + p.rating, 0) / totalProducts).toFixed(2);
+        const avgPrice = Math.round(products.reduce((acc, p) => acc + p.price, 0) / totalProducts);
+
+        // Group by Category
+        const byCategory = {};
+        categories.forEach(cat => {
+          const items = products.filter(p => p.category === cat);
+          byCategory[cat] = {
+            count: items.length,
+            avgPrice: Math.round(items.reduce((s, i) => s + i.price, 0) / items.length),
+            avgRating: Number((items.reduce((s, i) => s + i.rating, 0) / items.length).toFixed(2)),
+            avgDiscount: Math.round(items.reduce((s, i) => s + i.discount, 0) / items.length),
+          };
+        });
+
+        // Highest-rated category
+        let highestRatedCategory = categories[0];
+        categories.forEach(cat => {
+          if (byCategory[cat].avgRating > byCategory[highestRatedCategory].avgRating) {
+            highestRatedCategory = cat;
+          }
+        });
+
+        // Price ranges distribution
+        const buckets = {
+          'Under ₹8,000': products.filter(p => p.price < 8000).length,
+          '₹8,000 – ₹18,000': products.filter(p => p.price >= 8000 && p.price <= 18000).length,
+          '₹18,001 – ₹30,000': products.filter(p => p.price > 18000 && p.price <= 30000).length,
+          'Above ₹30,000': products.filter(p => p.price > 30000).length,
+        };
+        const mostCommonPriceRange = Object.entries(buckets).sort((a, b) => b[1] - a[1])[0][0];
+
+        // Group by Marketplace
+        const byMarketplace = {};
+        products.forEach(p => {
+          byMarketplace[p.marketplace] = (byMarketplace[p.marketplace] || 0) + 1;
+        });
+
+        return {
+          totalProducts,
+          totalCategories: categories.length,
+          avgRating,
+          avgPrice,
+          highestRatedCategory,
+          highestRatedCategoryScore: byCategory[highestRatedCategory].avgRating,
+          mostCommonPriceRange,
+          byCategory,
+          byMarketplace
+        };
+      }
+    };
+
+    /**
+     * ============================================================================
+     * 3. APPLICATION STATE & STORAGE MANAGEMENT
+     * ============================================================================
+     */
+    let ALL_PRODUCTS = [];
+    let compareIds = [];
+    let wishlistIds = [];
+    let filterTimer = null;
+
+    // Load persisted wishlist safely from localStorage
+    function loadWishlistFromStorage() {
+      try {
+        const saved = localStorage.getItem('furnifind_wishlist_v1');
+        if (saved) {
+          const parsed = JSON.parse(saved);
+          if (Array.isArray(parsed)) wishlistIds = parsed;
+        }
+      } catch (err) {
+        console.warn('Could not read wishlist from localStorage:', err);
+        wishlistIds = [];
+      }
+    }
+
+    function saveWishlistToStorage() {
+      try {
+        localStorage.setItem('furnifind_wishlist_v1', JSON.stringify(wishlistIds));
+      } catch (err) {
+        console.warn('Could not save wishlist to localStorage:', err);
+      }
+    }
+
+    /**
+     * ============================================================================
+     * 4. UTILITY HELPERS (Currency Formatting, Image Fallback, Toasts)
+     * ============================================================================
+     */
+    function formatINR(amount) {
+      return '₹' + Number(amount).toLocaleString('en-IN');
+    }
+
+    function handleImageFallback(imgEl, label = 'FurniFind') {
+      imgEl.onerror = null;
+      const encoded = encodeURIComponent(label);
+      imgEl.src = `https://placehold.co/800x600/F6ECE6/B86B43?text=${encoded}`;
+    }
+
+    function showToast(message, type = 'info') {
+      const container = document.getElementById('toast-container');
+      const toast = document.createElement('div');
+      const iconMap = {
+        success: 'fa-circle-check text-emerald-400',
+        warn: 'fa-circle-exclamation text-amber-400',
+        info: 'fa-circle-info text-terracotta-light'
+      };
+      toast.className = 'pointer-events-auto bg-charcoal text-white text-xs sm:text-sm px-4 py-3 rounded-xl shadow-xl border border-neutral-700 flex items-center gap-2.5 animate-fade-up max-w-xs sm:max-w-sm';
+      toast.innerHTML = `<i class="fa-solid ${iconMap[type] || iconMap.info}"></i><span>${message}</span>`;
+      container.appendChild(toast);
+
+      setTimeout(() => {
+        toast.style.opacity = '0';
+        toast.style.transition = 'opacity 0.25s ease';
+        setTimeout(() => toast.remove(), 260);
+      }, 2800);
+    }
+
+    function renderStarIcons(rating) {
+      const fullStars = Math.floor(rating);
+      const hasHalf = rating - fullStars >= 0.4;
+      let html = '';
+      for (let i = 0; i < fullStars; i++) {
+        html += '<i class="fa-solid fa-star text-amber-500 text-xs"></i>';
+      }
+      if (hasHalf) {
+        html += '<i class="fa-solid fa-star-half-stroke text-amber-500 text-xs"></i>';
+      }
+      const remaining = 5 - fullStars - (hasHalf ? 1 : 0);
+      for (let i = 0; i < remaining; i++) {
+        html += '<i class="fa-regular fa-star text-amber-400 text-xs"></i>';
+      }
+      return html;
+    }
+
+    /**
+     * ============================================================================
+     * 5. INITIALIZATION & DYNAMIC FILTER OPTIONS
+     * ============================================================================
+     */
+    async function initApp() {
+      loadWishlistFromStorage();
+      ALL_PRODUCTS = await DataService.fetchProducts();
+
+      populateFilterDropdowns();
+      renderCategoriesGrid();
+      updatePersonalizedRecommendations();
+      applyCatalogFilters(true);
+      updateCompareUI();
+      updateWishlistUI();
+      renderMarketInsights();
+    }
+
+    function populateFilterDropdowns() {
+      // Populate Brands dynamically
+      const brandSelect = document.getElementById('filter-brand');
+      const brands = [...new Set(ALL_PRODUCTS.map(p => p.brand))].sort();
+      brands.forEach(brand => {
+        const opt = document.createElement('option');
+        opt.value = brand;
+        opt.textContent = brand;
+        brandSelect.appendChild(opt);
+      });
+
+      updateSubcategoryDropdown('All');
+    }
+
+    function updateSubcategoryDropdown(selectedCategory) {
+      const subSelect = document.getElementById('filter-subcategory');
+      const currentVal = subSelect.value;
+      subSelect.innerHTML = '<option value="All">All Subcategories</option>';
+
+      const relevantProducts = selectedCategory === 'All'
+        ? ALL_PRODUCTS
+        : ALL_PRODUCTS.filter(p => p.category === selectedCategory);
+
+      const subcategories = [...new Set(relevantProducts.map(p => p.subcategory))].sort();
+      subcategories.forEach(sub => {
+        const opt = document.createElement('option');
+        opt.value = sub;
+        opt.textContent = sub;
+        subSelect.appendChild(opt);
+      });
+
+      if (subcategories.includes(currentVal)) {
+        subSelect.value = currentVal;
+      }
+    }
+
+    function handleCategoryFilterChange() {
+      const cat = document.getElementById('filter-category').value;
+      updateSubcategoryDropdown(cat);
+      applyCatalogFilters();
+    }
+
+    /**
+     * ============================================================================
+     * 6. CATEGORIES GRID & HERO SEARCH HANDLERS
+     * ============================================================================
+     */
+    function renderCategoriesGrid() {
+      const grid = document.getElementById('category-grid');
+      grid.innerHTML = CATEGORY_META.map(cat => {
+        const count = ALL_PRODUCTS.filter(p => p.category === cat.name).length;
+        return `
+          <button
+            onclick="selectCategoryAndBrowse('${cat.name}')"
+            class="group text-left bg-white rounded-2xl border border-sand hover:border-terracotta shadow-card hover:shadow-card-hover p-3 transition-all cursor-pointer flex flex-col justify-between"
+          >
+            <div class="relative w-full aspect-[4/3] rounded-xl overflow-hidden bg-alabaster mb-3">
+              <img
+                src="${cat.image}"
+                alt="${cat.name}"
+                onerror="handleImageFallback(this, '${cat.name}')"
+                class="w-full h-full object-cover group-hover:scale-105 transition-transform duration-300"
+              />
+              <div class="absolute top-2 left-2 w-7 h-7 rounded-lg bg-white/90 backdrop-blur-xs text-terracotta flex items-center justify-center text-xs shadow-xs">
+                <i class="fa-solid ${cat.icon}"></i>
+              </div>
+            </div>
+            <div>
+              <h3 class="font-display font-bold text-sm text-charcoal group-hover:text-terracotta transition-colors leading-tight">${cat.name}</h3>
+              <p class="text-[11px] text-neutral-500 mt-0.5">${count} sample items</p>
+            </div>
+          </button>
+        `;
+      }).join('');
+    }
+
+    function selectCategoryAndBrowse(categoryName) {
+      resetAllFilters(false);
+      document.getElementById('filter-category').value = categoryName;
+      updateSubcategoryDropdown(categoryName);
+      applyCatalogFilters();
+      document.getElementById('browse').scrollIntoView({ behavior: 'smooth' });
+    }
+
+    function focusHeroSearch() {
+      const input = document.getElementById('hero-keyword');
+      input.scrollIntoView({ behavior: 'smooth', block: 'center' });
+      setTimeout(() => input.focus(), 350);
+    }
+
+    function handleHeroSearch(e) {
+      e.preventDefault();
+      const rawKeyword = document.getElementById('hero-keyword').value.trim();
+      const category = document.getElementById('hero-category').value;
+      const minPrice = document.getElementById('hero-min-price').value;
+      const maxPrice = document.getElementById('hero-max-price').value;
+      const rating = document.getElementById('hero-rating').value;
+
+      // Smart natural-language price extraction if user types e.g. "study table under 10000"
+      let cleanedKeyword = rawKeyword;
+      let extractedMaxPrice = maxPrice;
+      const underMatch = rawKeyword.match(/under\s*₹?\s*(\d[\d,]*)/i);
+      if (underMatch) {
+        if (!extractedMaxPrice) {
+          extractedMaxPrice = underMatch[1].replace(/,/g, '');
+        }
+        cleanedKeyword = rawKeyword.replace(underMatch[0], '').trim();
+      }
+
+      document.getElementById('filter-keyword').value = cleanedKeyword;
+      document.getElementById('filter-category').value = category;
+      updateSubcategoryDropdown(category);
+      document.getElementById('filter-min-price').value = minPrice;
+      document.getElementById('filter-max-price').value = extractedMaxPrice;
+      document.getElementById('filter-rating').value = rating;
+
+      applyCatalogFilters();
+      document.getElementById('browse').scrollIntoView({ behavior: 'smooth' });
+    }
+
+    function applyQuickSearch({ search = '', category = 'All', maxPrice = '', minRating = '0', sort = 'relevance' }) {
+      resetAllFilters(false);
+      document.getElementById('filter-keyword').value = search;
+      document.getElementById('filter-category').value = category;
+      updateSubcategoryDropdown(category);
+      if (maxPrice) document.getElementById('filter-max-price').value = maxPrice;
+      document.getElementById('filter-rating').value = String(minRating);
+      document.getElementById('sort-select').value = sort;
+
+      applyCatalogFilters();
+      document.getElementById('browse').scrollIntoView({ behavior: 'smooth' });
+    }
+
+    /**
+     * ============================================================================
+     * 7. PERSONALIZED SEARCH EXPERIENCE ("Tell us what you're looking for")
+     * ============================================================================
+     */
+    function updatePersonalizedRecommendations() {
+      const category = document.getElementById('pref-category').value;
+      const budget = Number(document.getElementById('pref-budget').value);
+      const minRating = Number(document.getElementById('pref-rating').value);
+      const style = document.getElementById('pref-style').value;
+      const priority = document.getElementById('pref-priority').value;
+
+      let candidates = ALL_PRODUCTS.filter(p => {
+        if (category !== 'All' && p.category !== category) return false;
+        if (p.price > budget) return false;
+        if (p.rating < minRating) return false;
+        if (style !== 'All' && p.style !== style) return false;
+        return true;
+      });
+
+      // Fallback if overly strict style + budget yields 0 results: relax style first
+      let relaxedNote = '';
+      if (candidates.length === 0) {
+        candidates = ALL_PRODUCTS.filter(p => {
+          if (category !== 'All' && p.category !== category) return false;
+          if (p.price > budget) return false;
+          if (p.rating < minRating) return false;
+          return true;
+        });
+        if (candidates.length > 0) {
+          relaxedNote = `Showing closest matches within ${formatINR(budget)} (relaxed "${style}" style filter).`;
+        }
+      }
+
+      // Score and sort candidates based on user priority
+      const scored = candidates.map(p => {
+        const baseScore = DataService.calculateSmartScore(p, { maxPrice: budget });
+        return { ...p, smartScore: baseScore };
+      });
+
+      if (priority === 'cheapest') {
+        scored.sort((a, b) => a.price - b.price);
+      } else if (priority === 'highest-rated') {
+        scored.sort((a, b) => b.rating - a.rating || b.reviews - a.reviews);
+      } else {
+        scored.sort((a, b) => b.smartScore - a.smartScore);
+      }
+
+      const top4 = scored.slice(0, 4);
+      const container = document.getElementById('personalized-results');
+
+      if (top4.length === 0) {
+        container.innerHTML = `
+          <div class="col-span-full bg-alabaster rounded-xl border border-sand p-6 text-center">
+            <p class="text-sm font-semibold text-charcoal">No exact matches under ${formatINR(budget)} with rating ${minRating}★+.</p>
+            <p class="text-xs text-neutral-600 mt-1">Try increasing your max budget or selecting "All Categories".</p>
+          </div>
+        `;
+        return;
+      }
+
+      const headerNote = relaxedNote
+        ? `<div class="col-span-full text-xs text-amber-800 bg-amber-50 border border-amber-200 rounded-xl px-3.5 py-2">${relaxedNote}</div>`
+        : '';
+
+      container.innerHTML = headerNote + top4.map((item, idx) => {
+        const badge = DataService.getSmartBadge(item, item.smartScore);
+        return `
+          <div class="rounded-2xl border border-sand bg-alabaster/50 hover:bg-white hover:shadow-card transition-all p-4 flex flex-col justify-between">
+            <div>
+              <div class="flex items-center justify-between gap-2 mb-2.5">
+                <span class="inline-flex items-center gap-1 text-[11px] font-bold px-2.5 py-0.5 rounded-full ${badge.classes}">
+                  <i class="fa-solid ${badge.icon} text-[10px]"></i> #${idx + 1} ${badge.label}
+                </span>
+                <span class="text-[11px] font-bold text-sage bg-sage-light px-2 py-0.5 rounded-md">
+                  Score: ${item.smartScore}/100
+                </span>
+              </div>
+              <div class="aspect-[16/10] rounded-xl overflow-hidden bg-white border border-sand mb-3">
+                <img src="${item.image}" alt="${item.name}" onerror="handleImageFallback(this, '${item.category}')" class="w-full h-full object-cover" />
+              </div>
+              <p class="text-[11px] font-medium text-neutral-500">${item.brand} • ${item.style}</p>
+              <h4 class="font-display font-bold text-sm text-charcoal line-clamp-1 mt-0.5" title="${item.name}">${item.name}</h4>
+              <div class="flex items-center gap-1.5 mt-1.5">
+                <span class="text-xs font-bold text-charcoal">${item.rating}★</span>
+                <span class="text-[11px] text-neutral-500">(${item.reviews} reviews)</span>
+              </div>
+            </div>
+            <div class="pt-3 mt-3 border-t border-sand flex items-center justify-between">
+              <div>
+                <span class="font-display font-extrabold text-base text-charcoal">${formatINR(item.price)}</span>
+                <span class="text-[11px] text-emerald-700 font-semibold ml-1">${item.discount}% off</span>
+              </div>
+              <button onclick="openProductModal('${item.id}')" class="px-3 py-1.5 rounded-lg bg-charcoal hover:bg-terracotta text-white text-xs font-semibold transition-colors cursor-pointer">
+                Details
+              </button>
+            </div>
+          </div>
+        `;
+      }).join('');
+    }
+
+    /**
+     * ============================================================================
+     * 8. MAIN CATALOG FILTERING, SORTING & CARD RENDERING
+     * ============================================================================
+     */
+    function applyCatalogFilters(immediate = false) {
+      const loadingEl = document.getElementById('catalog-loading');
+      const gridEl = document.getElementById('product-grid');
+
+      if (!immediate) {
+        loadingEl.classList.remove('hidden');
+        gridEl.classList.add('opacity-40');
+      }
+
+      clearTimeout(filterTimer);
+      filterTimer = setTimeout(() => {
+        executeCatalogFilterRender();
+        loadingEl.classList.add('hidden');
+        gridEl.classList.remove('opacity-40');
+      }, immediate ? 0 : 140);
+    }
+
+    function executeCatalogFilterRender() {
+      const keyword = document.getElementById('filter-keyword').value.trim().toLowerCase();
+      const category = document.getElementById('filter-category').value;
+      const subcategory = document.getElementById('filter-subcategory').value;
+      const minPrice = Number(document.getElementById('filter-min-price').value) || 0;
+      const maxPrice = Number(document.getElementById('filter-max-price').value) || Infinity;
+      const minRating = Number(document.getElementById('filter-rating').value) || 0;
+      const brand = document.getElementById('filter-brand').value;
+      const marketplace = document.getElementById('filter-marketplace').value;
+      const minDiscount = Number(document.getElementById('filter-discount').value) || 0;
+      const sortBy = document.getElementById('sort-select').value;
+
+      // Filter products
+      let filtered = ALL_PRODUCTS.filter(p => {
+        if (keyword) {
+          const hay = `${p.name} ${p.category} ${p.subcategory} ${p.brand} ${p.style} ${p.description}`.toLowerCase();
+          if (!hay.includes(keyword)) return false;
+        }
+        if (category !== 'All' && p.category !== category) return false;
+        if (subcategory !== 'All' && p.subcategory !== subcategory) return false;
+        if (p.price < minPrice) return false;
+        if (p.price > maxPrice) return false;
+        if (p.rating < minRating) return false;
+        if (brand !== 'All' && p.brand !== brand) return false;
+        if (marketplace !== 'All' && p.marketplace !== marketplace) return false;
+        if (p.discount < minDiscount) return false;
+        return true;
+      });
+
+      // Attach transparent Smart Ranking Score
+      filtered = filtered.map(p => ({
+        ...p,
+        smartScore: DataService.calculateSmartScore(p, {
+          keyword,
+          maxPrice: maxPrice === Infinity ? null : maxPrice
+        })
+      }));
+
+      // Sort products
+      switch (sortBy) {
+        case 'price-asc':
+          filtered.sort((a, b) => a.price - b.price);
+          break;
+        case 'price-desc':
+          filtered.sort((a, b) => b.price - a.price);
+          break;
+        case 'rating-desc':
+          filtered.sort((a, b) => b.rating - a.rating || b.reviews - a.reviews);
+          break;
+        case 'reviews-desc':
+          filtered.sort((a, b) => b.reviews - a.reviews);
+          break;
+        case 'discount-desc':
+          filtered.sort((a, b) => b.discount - a.discount);
+          break;
+        case 'relevance':
+        default:
+          filtered.sort((a, b) => b.smartScore - a.smartScore);
+          break;
+      }
+
+      // Update Result Count
+      document.getElementById('result-count').textContent = `${filtered.length} ${filtered.length === 1 ? 'product' : 'products'} found`;
+
+      renderActiveFilterPills({ keyword, category, subcategory, minPrice, maxPrice, minRating, brand, marketplace, minDiscount });
+
+      const gridEl = document.getElementById('product-grid');
+      const emptyEl = document.getElementById('catalog-empty');
+
+      if (filtered.length === 0) {
+        gridEl.innerHTML = '';
+        emptyEl.classList.remove('hidden');
+        return;
+      }
+
+      emptyEl.classList.add('hidden');
+      gridEl.innerHTML = filtered.map(product => renderProductCard(product)).join('');
+    }
+
+    function renderProductCard(product) {
+      const badge = DataService.getSmartBadge(product, product.smartScore);
+      const isWishlisted = wishlistIds.includes(product.id);
+      const isCompared = compareIds.includes(product.id);
+
+      return `
+        <article class="bg-white rounded-2xl border border-sand shadow-card hover:shadow-card-hover transition-all duration-200 overflow-hidden flex flex-col justify-between group">
+          <div>
+            <!-- Image Container -->
+            <div class="relative aspect-[16/11] bg-alabaster overflow-hidden">
+              <img
+                src="${product.image}"
+                alt="${product.name}"
+                onerror="handleImageFallback(this, '${product.category}')"
+                class="w-full h-full object-cover group-hover:scale-105 transition-transform duration-300 cursor-pointer"
+                onclick="openProductModal('${product.id}')"
+              />
+
+              <!-- Smart Ranking Label -->
+              <span class="absolute top-3 left-3 inline-flex items-center gap-1.5 px-2.5 py-1 rounded-full text-[11px] font-bold shadow-xs ${badge.classes}">
+                <i class="fa-solid ${badge.icon} text-[10px]"></i> ${badge.label}
+              </span>
+
+              <!-- Wishlist Button -->
+              <button
+                onclick="toggleWishlist('${product.id}')"
+                aria-label="Toggle Wishlist"
+                title="${isWishlisted ? 'Remove from Wishlist' : 'Save to Wishlist'}"
+                class="absolute top-3 right-3 w-9 h-9 rounded-full bg-white/95 hover:bg-white border border-sand flex items-center justify-center shadow-xs transition-transform active:scale-90 cursor-pointer"
+              >
+                <i class="${isWishlisted ? 'fa-solid text-terracotta' : 'fa-regular text-neutral-600'} fa-heart text-sm"></i>
+              </button>
+
+              <!-- Marketplace Pill -->
+              <span class="absolute bottom-2.5 left-3 px-2.5 py-0.5 rounded-md bg-charcoal/80 backdrop-blur-xs text-white text-[11px] font-medium">
+                ${product.marketplace}
+              </span>
+            </div>
+
+            <!-- Card Body -->
+            <div class="p-4 sm:p-5">
+              <div class="flex items-center justify-between text-[11px] text-neutral-500 font-medium mb-1">
+                <span>${product.category} • ${product.brand}</span>
+                <span class="text-sage font-semibold" title="Transparent Smart Ranking Score">Rank ${product.smartScore}/100</span>
+              </div>
+
+              <h3
+                onclick="openProductModal('${product.id}')"
+                class="font-display font-bold text-base text-charcoal hover:text-terracotta transition-colors cursor-pointer line-clamp-2 leading-snug"
+              >
+                ${product.name}
+              </h3>
+
+              <!-- Rating & Reviews -->
+              <div class="flex items-center gap-2 mt-2">
+                <div class="flex items-center gap-0.5">
+                  ${renderStarIcons(product.rating)}
+                </div>
+                <span class="text-xs font-bold text-charcoal">${product.rating}</span>
+                <span class="text-xs text-neutral-500">(${product.reviews} reviews)</span>
+              </div>
+
+              <!-- Price Row -->
+              <div class="mt-3.5 flex items-baseline flex-wrap gap-2">
+                <span class="font-display font-extrabold text-xl text-charcoal">${formatINR(product.price)}</span>
+                <span class="text-xs text-neutral-400 line-through">${formatINR(product.originalPrice)}</span>
+                <span class="text-xs font-bold text-emerald-700 bg-emerald-50 px-2 py-0.5 rounded-md">${product.discount}% OFF</span>
+              </div>
+            </div>
+          </div>
+
+          <!-- Card Action Footer -->
+          <div class="px-4 sm:px-5 pb-4 pt-2 flex items-center gap-2">
+            <button
+              onclick="toggleCompare('${product.id}')"
+              class="flex-1 py-2.5 px-3 rounded-xl border text-xs font-semibold transition-colors inline-flex items-center justify-center gap-1.5 cursor-pointer ${
+                isCompared
+                  ? 'bg-sage text-white border-sage'
+                  : 'bg-alabaster hover:bg-sage-light text-charcoal border-sand'
+              }"
+            >
+              <i class="fa-solid ${isCompared ? 'fa-check' : 'fa-scale-balanced'}"></i>
+              <span>${isCompared ? 'Added' : 'Compare'}</span>
+            </button>
+
+            <button
+              onclick="openProductModal('${product.id}')"
+              class="flex-1 py-2.5 px-3 rounded-xl bg-charcoal hover:bg-terracotta text-white text-xs font-semibold transition-colors inline-flex items-center justify-center gap-1.5 cursor-pointer"
+            >
+              <span>View Product</span>
+              <i class="fa-solid fa-arrow-up-right-from-square text-[10px]"></i>
+            </button>
+          </div>
+        </article>
+      `;
+    }
+
+    function renderActiveFilterPills(f) {
+      const container = document.getElementById('active-filter-pills');
+      const pills = [];
+
+      if (f.keyword) pills.push(`Keyword: "${f.keyword}"`);
+      if (f.category !== 'All') pills.push(`Category: ${f.category}`);
+      if (f.subcategory !== 'All') pills.push(`Type: ${f.subcategory}`);
+      if (f.minPrice > 0) pills.push(`Min: ${formatINR(f.minPrice)}`);
+      if (f.maxPrice < Infinity) pills.push(`Max: ${formatINR(f.maxPrice)}`);
+      if (f.minRating > 0) pills.push(`Rating: ${f.minRating}★+`);
+      if (f.brand !== 'All') pills.push(`Brand: ${f.brand}`);
+      if (f.marketplace !== 'All') pills.push(`Source: ${f.marketplace}`);
+      if (f.minDiscount > 0) pills.push(`Discount: ${f.minDiscount}%+`);
+
+      if (pills.length === 0) {
+        container.innerHTML = '';
+        return;
+      }
+
+      container.innerHTML = pills.map(label => `
+        <span class="inline-flex items-center gap-1.5 px-3 py-1 rounded-full bg-white border border-sand text-xs font-medium text-charcoal">
+          ${label}
+        </span>
+      `).join('') + `
+        <button onclick="resetAllFilters()" class="text-xs font-semibold text-terracotta hover:underline px-2 py-1 cursor-pointer">
+          Clear all
+        </button>
+      `;
+    }
+
+    function resetAllFilters(shouldRender = true) {
+      document.getElementById('filter-keyword').value = '';
+      document.getElementById('filter-category').value = 'All';
+      updateSubcategoryDropdown('All');
+      document.getElementById('filter-subcategory').value = 'All';
+      document.getElementById('filter-min-price').value = '';
+      document.getElementById('filter-max-price').value = '';
+      document.getElementById('filter-rating').value = '0';
+      document.getElementById('filter-brand').value = 'All';
+      document.getElementById('filter-marketplace').value = 'All';
+      document.getElementById('filter-discount').value = '0';
+      document.getElementById('sort-select').value = 'relevance';
+
+      if (shouldRender) {
+        applyCatalogFilters(true);
+      }
+    }
+
+    /**
+     * ============================================================================
+     * 9. PRODUCT DETAIL MODAL ("Why this product?" Dynamic Explanations)
+     * ============================================================================
+     */
+    function openProductModal(productId) {
+      const product = ALL_PRODUCTS.find(p => p.id === productId);
+      if (!product) return;
+
+      const maxBudgetFilter = Number(document.getElementById('filter-max-price').value) || null;
+      const smartScore = DataService.calculateSmartScore(product, { maxPrice: maxBudgetFilter });
+      const badge = DataService.getSmartBadge(product, smartScore);
+      const isWishlisted = wishlistIds.includes(product.id);
+      const isCompared = compareIds.includes(product.id);
+
+      // Generate dynamic "Why this product?" reasons
+      const reasons = [];
+      if (maxBudgetFilter && product.price <= maxBudgetFilter) {
+        reasons.push(`Fits within your selected budget ceiling of ${formatINR(maxBudgetFilter)} (${formatINR(maxBudgetFilter - product.price)} below max).`);
+      } else if (product.price <= 10000) {
+        reasons.push(`Budget-friendly entry price at ${formatINR(product.price)} for its category.`);
+      }
+      if (product.rating >= 4.5) {
+        reasons.push(`Highly rated at ${product.rating}★ out of 5 across verified sample customer feedback.`);
+      } else {
+        reasons.push(`Solid customer satisfaction rating of ${product.rating}★.`);
+      }
+      if (product.reviews >= 200) {
+        reasons.push(`Strong review volume (${product.reviews} reviews), indicating proven product reliability.`);
+      }
+      if (product.discount >= 25) {
+        reasons.push(`Competitive discount of ${product.discount}% off MRP (saves ${formatINR(product.originalPrice - product.price)}).`);
+      }
+
+      const specsHtml = Object.entries(product.specs).map(([key, val]) => `
+        <div class="flex justify-between py-2 border-b border-sand/70 text-xs sm:text-sm">
+          <span class="text-neutral-500 font-medium">${key}</span>
+          <span class="text-charcoal font-semibold text-right">${val}</span>
+        </div>
+      `).join('');
+
+      document.getElementById('product-modal-content').innerHTML = `
+        <div class="grid grid-cols-1 md:grid-cols-12">
+          <!-- Left Image -->
+          <div class="md:col-span-6 bg-alabaster flex flex-col justify-between p-5 sm:p-6 border-b md:border-b-0 md:border-r border-sand">
+            <div class="relative aspect-[4/3] rounded-xl overflow-hidden bg-white border border-sand">
+              <img src="${product.image}" alt="${product.name}" onerror="handleImageFallback(this, '${product.category}')" class="w-full h-full object-cover" />
+              <span class="absolute top-3 left-3 inline-flex items-center gap-1.5 px-3 py-1 rounded-full text-xs font-bold ${badge.classes}">
+                <i class="fa-solid ${badge.icon}"></i> ${badge.label}
+              </span>
+            </div>
+
+            <!-- Why This Product Box -->
+            <div class="mt-5 rounded-xl bg-sage-light/70 border border-sage/20 p-4">
+              <h4 class="font-display font-bold text-sm text-sage flex items-center gap-2 mb-2">
+                <i class="fa-solid fa-lightbulb"></i> Why this product? (Smart Score: ${smartScore}/100)
+              </h4>
+              <ul class="space-y-1.5 text-xs text-charcoal">
+                ${reasons.map(r => `<li class="flex items-start gap-2"><i class="fa-solid fa-circle-check text-sage mt-0.5"></i><span>${r}</span></li>`).join('')}
+              </ul>
+            </div>
+          </div>
+
+          <!-- Right Details -->
+          <div class="md:col-span-6 p-5 sm:p-7 flex flex-col justify-between space-y-5">
+            <div>
+              <div class="flex flex-wrap items-center gap-2 text-xs text-neutral-500 font-medium">
+                <span class="px-2.5 py-0.5 rounded-md bg-alabaster border border-sand text-charcoal">${product.category}</span>
+                <span>•</span>
+                <span>${product.subcategory}</span>
+                <span>•</span>
+                <span class="font-semibold text-terracotta">${product.brand}</span>
+              </div>
+
+              <h3 class="font-display font-extrabold text-xl sm:text-2xl text-charcoal mt-2 leading-snug">${product.name}</h3>
+
+              <div class="flex items-center gap-2.5 mt-2">
+                <div class="flex items-center gap-0.5">${renderStarIcons(product.rating)}</div>
+                <span class="text-sm font-bold text-charcoal">${product.rating}</span>
+                <span class="text-xs text-neutral-500">(${product.reviews} sample reviews)</span>
+                <span class="text-xs px-2 py-0.5 rounded bg-neutral-100 text-neutral-700 font-medium">Source: ${product.marketplace}</span>
+              </div>
+
+              <!-- Pricing -->
+              <div class="mt-4 p-3.5 rounded-xl bg-alabaster border border-sand flex items-baseline gap-3">
+                <span class="font-display font-extrabold text-2xl sm:text-3xl text-charcoal">${formatINR(product.price)}</span>
+                <span class="text-sm text-neutral-400 line-through">${formatINR(product.originalPrice)}</span>
+                <span class="text-xs font-bold text-emerald-700 bg-emerald-100 px-2.5 py-0.5 rounded-full">${product.discount}% OFF</span>
+              </div>
+
+              <p class="text-xs sm:text-sm text-neutral-600 mt-4 leading-relaxed">${product.description}</p>
+
+              <!-- Specifications -->
+              <div class="mt-4">
+                <h4 class="font-display font-bold text-xs uppercase tracking-wider text-neutral-500 mb-1.5">Specifications</h4>
+                <div class="divide-y divide-sand/60">
+                  ${specsHtml}
+                </div>
+              </div>
+            </div>
+
+            <!-- Action Buttons -->
+            <div class="pt-3 border-t border-sand space-y-2.5">
+              <div class="grid grid-cols-2 gap-2.5">
+                <button onclick="toggleWishlist('${product.id}'); openProductModal('${product.id}')" class="py-2.5 px-3 rounded-xl border border-sand hover:border-terracotta text-xs font-semibold text-charcoal flex items-center justify-center gap-1.5 cursor-pointer">
+                  <i class="${isWishlisted ? 'fa-solid text-terracotta' : 'fa-regular'} fa-heart"></i>
+                  <span>${isWishlisted ? 'Saved in Wishlist' : 'Add to Wishlist'}</span>
+                </button>
+                <button onclick="toggleCompare('${product.id}'); openProductModal('${product.id}')" class="py-2.5 px-3 rounded-xl border border-sand hover:border-sage text-xs font-semibold text-charcoal flex items-center justify-center gap-1.5 cursor-pointer">
+                  <i class="fa-solid ${isCompared ? 'fa-check text-sage' : 'fa-scale-balanced'}"></i>
+                  <span>${isCompared ? 'In Comparison' : 'Add to Compare'}</span>
+                </button>
+              </div>
+
+              <button onclick="handleViewOriginalDemo('${product.name.replace(/'/g, "\\'")}', '${product.marketplace}')" class="w-full py-3 rounded-xl bg-terracotta hover:bg-terracotta-dark text-white font-semibold text-sm transition-colors flex items-center justify-center gap-2 cursor-pointer">
+                <span>View Original Product on ${product.marketplace}</span>
+                <i class="fa-solid fa-arrow-up-right-from-square text-xs"></i>
+              </button>
+              <p class="text-[11px] text-center text-neutral-400">Demo listing link — external marketplace checkout is disabled in this portfolio demo.</p>
+            </div>
+          </div>
+        </div>
+      `;
+
+      document.getElementById('product-modal').classList.remove('hidden');
+      document.body.style.overflow = 'hidden';
+    }
+
+    function closeProductModal() {
+      document.getElementById('product-modal').classList.add('hidden');
+      document.body.style.overflow = '';
+    }
+
+    function handleViewOriginalDemo(name, marketplace) {
+      showToast(`Demo Action: "${name}" links to ${marketplace} in a live deployment.`, 'info');
+    }
+
+    /**
+     * ============================================================================
+     * 10. PRODUCT COMPARISON ENGINE & TABLE RENDERING
+     * ============================================================================
+     */
+    function toggleCompare(productId) {
+      const idx = compareIds.indexOf(productId);
+      if (idx > -1) {
+        compareIds.splice(idx, 1);
+        showToast('Removed product from comparison.', 'info');
+      } else {
+        if (compareIds.length >= 4) {
+          showToast('You can compare up to 4 products at a time.', 'warn');
+          return;
+        }
+        compareIds.push(productId);
+        showToast('Added product to side-by-side comparison.', 'success');
+      }
+
+      updateCompareUI();
+      executeCatalogFilterRender();
+    }
+
+    function clearCompareList() {
+      compareIds = [];
+      updateCompareUI();
+      executeCatalogFilterRender();
+      showToast('Cleared comparison list.', 'info');
+    }
+
+    function updateCompareUI() {
+      const count = compareIds.length;
+      const navBadge = document.getElementById('nav-compare-badge');
+      const mobileBadge = document.getElementById('mobile-compare-badge');
+      const tray = document.getElementById('floating-compare-bar');
+      const trayItems = document.getElementById('tray-compare-items');
+      const trayCount = document.getElementById('tray-compare-count');
+
+      mobileBadge.textContent = count;
+      if (count > 0) {
+        navBadge.textContent = count;
+        navBadge.classList.remove('hidden');
+        tray.classList.remove('hidden');
+        trayCount.textContent = count;
+      } else {
+        navBadge.classList.add('hidden');
+        tray.classList.add('hidden');
+      }
+
+      const items = compareIds.map(id => ALL_PRODUCTS.find(p => p.id === id)).filter(Boolean);
+      trayItems.innerHTML = items.map(item => `
+        <div class="inline-flex items-center gap-1.5 bg-neutral-800 border border-neutral-700 px-2.5 py-1 rounded-lg text-xs">
+          <span class="max-w-[110px] truncate">${item.name}</span>
+          <button onclick="toggleCompare('${item.id}')" class="text-neutral-400 hover:text-white cursor-pointer" title="Remove">
+            <i class="fa-solid fa-xmark"></i>
+          </button>
+        </div>
+      `).join('');
+
+      renderComparisonTable(items);
+    }
+
+    function renderComparisonTable(items) {
+      const emptyEl = document.getElementById('compare-empty');
+      const wrapperEl = document.getElementById('compare-table-wrapper');
+      const headerActions = document.getElementById('compare-header-actions');
+      const tableEl = document.getElementById('compare-table');
+
+      if (items.length === 0) {
+        emptyEl.classList.remove('hidden');
+        wrapperEl.classList.add('hidden');
+        headerActions.classList.add('hidden');
+        return;
+      }
+
+      emptyEl.classList.add('hidden');
+      wrapperEl.classList.remove('hidden');
+      headerActions.classList.remove('hidden');
+
+      // Compute winning metrics for visual highlighting
+      const enriched = items.map(p => ({
+        ...p,
+        smartScore: DataService.calculateSmartScore(p)
+      }));
+
+      const lowestPrice = Math.min(...enriched.map(p => p.price));
+      const highestRating = Math.max(...enriched.map(p => p.rating));
+      const mostReviews = Math.max(...enriched.map(p => p.reviews));
+      const highestDiscount = Math.max(...enriched.map(p => p.discount));
+      const bestSmartScore = Math.max(...enriched.map(p => p.smartScore));
+
+      tableEl.innerHTML = `
+        <thead>
+          <tr class="bg-alabaster border-b border-sand">
+            <th class="p-4 text-xs font-bold uppercase tracking-wider text-neutral-500 w-44">Feature</th>
+            ${enriched.map(p => `
+              <th class="p-4 align-top min-w-[210px]">
+                <div class="relative aspect-[16/10] rounded-xl overflow-hidden bg-white border border-sand mb-2.5">
+                  <img src="${p.image}" alt="${p.name}" onerror="handleImageFallback(this, '${p.category}')" class="w-full h-full object-cover" />
+                </div>
+                <p class="font-display font-bold text-sm text-charcoal leading-snug">${p.name}</p>
+                <button onclick="toggleCompare('${p.id}')" class="mt-2 text-xs font-semibold text-red-600 hover:underline inline-flex items-center gap-1 cursor-pointer">
+                  <i class="fa-solid fa-xmark"></i> Remove
+                </button>
+              </th>
+            `).join('')}
+          </tr>
+        </thead>
+        <tbody class="divide-y divide-sand text-sm">
+          <!-- Smart Value Score -->
+          <tr>
+            <td class="p-4 font-semibold text-neutral-600 bg-alabaster/40">Smart Value Score</td>
+            ${enriched.map(p => {
+              const isWinner = p.smartScore === bestSmartScore && enriched.length > 1;
+              return `
+                <td class="p-4 ${isWinner ? 'bg-terracotta-light/40' : ''}">
+                  <span class="font-display font-bold text-base text-charcoal">${p.smartScore}/100</span>
+                  ${isWinner ? '<span class="ml-2 inline-block px-2 py-0.5 rounded-full bg-terracotta text-white text-[10px] font-bold">Best Value</span>' : ''}
+                </td>
+              `;
+            }).join('')}
+          </tr>
+
+          <!-- Price -->
+          <tr>
+            <td class="p-4 font-semibold text-neutral-600 bg-alabaster/40">Price</td>
+            ${enriched.map(p => {
+              const isWinner = p.price === lowestPrice && enriched.length > 1;
+              return `
+                <td class="p-4 ${isWinner ? 'bg-emerald-50/70' : ''}">
+                  <span class="font-display font-extrabold text-base text-charcoal">${formatINR(p.price)}</span>
+                  <span class="text-xs text-neutral-400 line-through ml-1">${formatINR(p.originalPrice)}</span>
+                  ${isWinner ? '<div class="mt-1"><span class="inline-block px-2 py-0.5 rounded-full bg-emerald-600 text-white text-[10px] font-bold">Lowest Price</span></div>' : ''}
+                </td>
+              `;
+            }).join('')}
+          </tr>
+
+          <!-- Rating -->
+          <tr>
+            <td class="p-4 font-semibold text-neutral-600 bg-alabaster/40">Customer Rating</td>
+            ${enriched.map(p => {
+              const isWinner = p.rating === highestRating && enriched.length > 1;
+              return `
+                <td class="p-4 ${isWinner ? 'bg-amber-50/70' : ''}">
+                  <span class="font-bold text-charcoal">${p.rating} ★</span>
+                  ${isWinner ? '<span class="ml-2 inline-block px-2 py-0.5 rounded-full bg-amber-500 text-white text-[10px] font-bold">Highest Rating</span>' : ''}
+                </td>
+              `;
+            }).join('')}
+          </tr>
+
+          <!-- Reviews -->
+          <tr>
+            <td class="p-4 font-semibold text-neutral-600 bg-alabaster/40">Reviews</td>
+            ${enriched.map(p => {
+              const isWinner = p.reviews === mostReviews && enriched.length > 1;
+              return `
+                <td class="p-4 ${isWinner ? 'bg-sage-light/60' : ''}">
+                  <span class="font-medium text-charcoal">${p.reviews} reviews</span>
+                  ${isWinner ? '<span class="ml-2 inline-block px-2 py-0.5 rounded-full bg-sage text-white text-[10px] font-bold">Most Reviews</span>' : ''}
+                </td>
+              `;
+            }).join('')}
+          </tr>
+
+          <!-- Discount -->
+          <tr>
+            <td class="p-4 font-semibold text-neutral-600 bg-alabaster/40">Discount</td>
+            ${enriched.map(p => {
+              const isWinner = p.discount === highestDiscount && enriched.length > 1;
+              return `
+                <td class="p-4">
+                  <span class="font-semibold text-emerald-700">${p.discount}% OFF</span>
+                  ${isWinner ? '<span class="ml-1.5 text-[11px] font-semibold text-emerald-700">(Top Deal)</span>' : ''}
+                </td>
+              `;
+            }).join('')}
+          </tr>
+
+          <!-- Brand -->
+          <tr>
+            <td class="p-4 font-semibold text-neutral-600 bg-alabaster/40">Brand</td>
+            ${enriched.map(p => `<td class="p-4 font-medium text-charcoal">${p.brand}</td>`).join('')}
+          </tr>
+
+          <!-- Category & Style -->
+          <tr>
+            <td class="p-4 font-semibold text-neutral-600 bg-alabaster/40">Category &amp; Style</td>
+            ${enriched.map(p => `<td class="p-4 text-neutral-700">${p.category} • ${p.style}</td>`).join('')}
+          </tr>
+
+          <!-- Marketplace -->
+          <tr>
+            <td class="p-4 font-semibold text-neutral-600 bg-alabaster/40">Marketplace</td>
+            ${enriched.map(p => `<td class="p-4"><span class="px-2.5 py-1 rounded-md bg-alabaster border border-sand text-xs font-semibold">${p.marketplace}</span></td>`).join('')}
+          </tr>
+
+          <!-- Key Specs -->
+          <tr>
+            <td class="p-4 font-semibold text-neutral-600 bg-alabaster/40 align-top">Key Specs</td>
+            ${enriched.map(p => `
+              <td class="p-4 text-xs text-neutral-600 space-y-1 align-top">
+                ${Object.entries(p.specs).map(([k, v]) => `<div><strong class="text-charcoal">${k}:</strong> ${v}</div>`).join('')}
+              </td>
+            `).join('')}
+          </tr>
+        </tbody>
+      `;
+    }
+
+    /**
+     * ============================================================================
+     * 11. WISHLIST (LocalStorage Persistence & Slide-Over Drawer)
+     * ============================================================================
+     */
+    function toggleWishlist(productId) {
+      const idx = wishlistIds.indexOf(productId);
+      if (idx > -1) {
+        wishlistIds.splice(idx, 1);
+        showToast('Removed from My Wishlist.', 'info');
+      } else {
+        wishlistIds.push(productId);
+        showToast('Saved to My Wishlist!', 'success');
+      }
+
+      saveWishlistToStorage();
+      updateWishlistUI();
+      executeCatalogFilterRender();
+    }
+
+    function updateWishlistUI() {
+      const count = wishlistIds.length;
+      const badge = document.getElementById('nav-wishlist-badge');
+      const footerCount = document.getElementById('wishlist-footer-count');
+      const container = document.getElementById('wishlist-items-container');
+
+      footerCount.textContent = `${count} saved ${count === 1 ? 'item' : 'items'}`;
+      if (count > 0) {
+        badge.textContent = count;
+        badge.classList.remove('hidden');
+      } else {
+        badge.classList.add('hidden');
+      }
+
+      const savedProducts = wishlistIds.map(id => ALL_PRODUCTS.find(p => p.id === id)).filter(Boolean);
+
+      if (savedProducts.length === 0) {
+        container.innerHTML = `
+          <div class="h-full flex flex-col items-center justify-center text-center py-12 px-4">
+            <div class="w-12 h-12 rounded-2xl bg-terracotta-light text-terracotta flex items-center justify-center text-xl mb-3">
+              <i class="fa-regular fa-heart"></i>
+            </div>
+            <h4 class="font-display font-bold text-base text-charcoal">Your wishlist is empty</h4>
+            <p class="text-xs text-neutral-500 mt-1 max-w-xs">Tap the heart icon on any furniture product to save it here for later comparison.</p>
+          </div>
+        `;
+        return;
+      }
+
+      container.innerHTML = savedProducts.map(item => `
+        <div class="flex gap-3.5 p-3 rounded-xl border border-sand bg-alabaster/50">
+          <img src="${item.image}" alt="${item.name}" onerror="handleImageFallback(this, '${item.category}')" class="w-20 h-20 rounded-lg object-cover shrink-0 bg-white border border-sand" />
+          <div class="flex-1 min-w-0">
+            <p class="text-[11px] text-neutral-500">${item.brand} • ${item.marketplace}</p>
+            <h4 class="font-display font-bold text-sm text-charcoal truncate">${item.name}</h4>
+            <p class="font-display font-extrabold text-sm text-charcoal mt-0.5">${formatINR(item.price)} <span class="text-[11px] font-semibold text-emerald-700">(${item.discount}% off)</span></p>
+            <div class="flex items-center gap-3 mt-2 text-xs">
+              <button onclick="closeWishlistDrawer(); openProductModal('${item.id}')" class="font-semibold text-terracotta hover:underline cursor-pointer">View</button>
+              <button onclick="toggleCompare('${item.id}')" class="font-semibold text-sage hover:underline cursor-pointer">Compare</button>
+              <button onclick="toggleWishlist('${item.id}')" class="font-semibold text-neutral-400 hover:text-red-600 ml-auto cursor-pointer">Remove</button>
+            </div>
+          </div>
+        </div>
+      `).join('');
+    }
+
+    function toggleWishlistDrawer() {
+      const drawer = document.getElementById('wishlist-drawer-backdrop');
+      drawer.classList.toggle('hidden');
+    }
+
+    function closeWishlistDrawer() {
+      document.getElementById('wishlist-drawer-backdrop').classList.add('hidden');
+    }
+
+    /**
+     * ============================================================================
+     * 12. MARKET INSIGHTS KPI CARDS & CHART.JS VISUALIZATIONS
+     * ============================================================================
+     */
+    function renderMarketInsights() {
+      const stats = DataService.computeMarketStats(ALL_PRODUCTS);
+
+      // Render 6 KPI Analytics Cards
+      const kpiItems = [
+        { label: 'Total Products', value: stats.totalProducts, sub: 'Sample listings', icon: 'fa-cubes', color: 'text-terracotta bg-terracotta-light' },
+        { label: 'Categories', value: stats.totalCategories, sub: 'Room & office types', icon: 'fa-layer-group', color: 'text-sage bg-sage-light' },
+        { label: 'Average Rating', value: `${stats.avgRating} ★`, sub: 'Across dataset', icon: 'fa-star', color: 'text-amber-600 bg-amber-50' },
+        { label: 'Average Price', value: formatINR(stats.avgPrice), sub: 'Dataset mean price', icon: 'fa-indian-rupee-sign', color: 'text-terracotta bg-terracotta-light' },
+        { label: 'Highest-Rated Cat.', value: stats.highestRatedCategory, sub: `${stats.highestRatedCategoryScore}★ avg rating`, icon: 'fa-trophy', color: 'text-sage bg-sage-light' },
+        { label: 'Top Price Range', value: stats.mostCommonPriceRange, sub: 'Most frequent tier', icon: 'fa-chart-bar', color: 'text-charcoal bg-neutral-200/70' },
+      ];
+
+      document.getElementById('kpi-cards').innerHTML = kpiItems.map(kpi => `
+        <div class="bg-white rounded-2xl border border-sand shadow-card p-4 flex flex-col justify-between">
+          <div class="w-8 h-8 rounded-lg ${kpi.color} flex items-center justify-center text-xs mb-3">
+            <i class="fa-solid ${kpi.icon}"></i>
+          </div>
+          <div>
+            <p class="text-[11px] font-semibold text-neutral-500 uppercase tracking-wider">${kpi.label}</p>
+            <p class="font-display font-extrabold text-lg sm:text-xl text-charcoal mt-0.5 leading-tight">${kpi.value}</p>
+            <p class="text-[11px] text-neutral-400 mt-1">${kpi.sub}</p>
+          </div>
+        </div>
+      `).join('');
+
+      // Chart 1: Average Price by Category (Bar Chart)
+      const catLabels = Object.keys(stats.byCategory);
+      const catAvgPrices = catLabels.map(c => stats.byCategory[c].avgPrice);
+
+      new Chart(document.getElementById('chart-category-price'), {
+        type: 'bar',
+        data: {
+          labels: catLabels,
+          datasets: [{
+            label: 'Average Price (₹)',
+            data: catAvgPrices,
+            backgroundColor: '#B86B43',
+            hoverBackgroundColor: '#9E5834',
+            borderRadius: 8,
+            maxBarThickness: 38
+          }]
+        },
+        options: {
+          responsive: true,
+          maintainAspectRatio: false,
+          plugins: {
+            legend: { display: false },
+            tooltip: {
+              callbacks: {
+                label: ctx => ` Avg Price: ₹${ctx.raw.toLocaleString('en-IN')}`
+              }
+            }
+          },
+          scales: {
+            y: {
+              beginAtZero: true,
+              grid: { color: '#EFECE6' },
+              ticks: {
+                callback: val => '₹' + (val / 1000) + 'k',
+                font: { family: 'Inter', size: 11 }
+              }
+            },
+            x: {
+              grid: { display: false },
+              ticks: { font: { family: 'Inter', size: 11 } }
+            }
+          }
+        }
+      });
+
+      // Chart 2: Product Count by Marketplace (Doughnut Chart)
+      const mpLabels = Object.keys(stats.byMarketplace);
+      const mpCounts = mpLabels.map(m => stats.byMarketplace[m]);
+
+      new Chart(document.getElementById('chart-marketplace-share'), {
+        type: 'doughnut',
+        data: {
+          labels: mpLabels,
+          datasets: [{
+            data: mpCounts,
+            backgroundColor: ['#3B5249', '#B86B43', '#D4A373'],
+            borderWidth: 2,
+            borderColor: '#FFFFFF'
+          }]
+        },
+        options: {
+          responsive: true,
+          maintainAspectRatio: false,
+          cutout: '64%',
+          plugins: {
+            legend: {
+              position: 'bottom',
+              labels: {
+                padding: 16,
+                usePointStyle: true,
+                font: { family: 'Inter', size: 12 }
+              }
+            },
+            tooltip: {
+              callbacks: {
+                label: ctx => ` ${ctx.label}: ${ctx.raw} sample products`
+              }
+            }
+          }
+        }
+      });
+
+      // Chart 3: Average Rating & Discount by Category (Dual Axis Bar/Line)
+      const catRatings = catLabels.map(c => stats.byCategory[c].avgRating);
+      const catDiscounts = catLabels.map(c => stats.byCategory[c].avgDiscount);
+
+      new Chart(document.getElementById('chart-category-rating'), {
+        type: 'bar',
+        data: {
+          labels: catLabels,
+          datasets: [
+            {
+              type: 'line',
+              label: 'Average Rating (★)',
+              data: catRatings,
+              borderColor: '#3B5249',
+              backgroundColor: '#3B5249',
+              borderWidth: 3,
+              pointRadius: 5,
+              tension: 0.25,
+              yAxisID: 'yRating'
+            },
+            {
+              type: 'bar',
+              label: 'Average Discount (%)',
+              data: catDiscounts,
+              backgroundColor: 'rgba(184, 107, 67, 0.28)',
+              borderColor: '#B86B43',
+              borderWidth: 1,
+              borderRadius: 6,
+              maxBarThickness: 36,
+              yAxisID: 'yDiscount'
+            }
+          ]
+        },
+        options: {
+          responsive: true,
+          maintainAspectRatio: false,
+          plugins: {
+            legend: {
+              position: 'top',
+              labels: { usePointStyle: true, font: { family: 'Inter', size: 12 } }
+            }
+          },
+          scales: {
+            yRating: {
+              type: 'linear',
+              position: 'left',
+              min: 3.8,
+              max: 5.0,
+              title: { display: true, text: 'Rating (out of 5★)', font: { size: 11 } },
+              grid: { color: '#EFECE6' }
+            },
+            yDiscount: {
+              type: 'linear',
+              position: 'right',
+              min: 0,
+              max: 45,
+              title: { display: true, text: 'Avg Discount (%)', font: { size: 11 } },
+              grid: { display: false }
+            },
+            x: {
+              grid: { display: false }
+            }
+          }
+        }
+      });
+    }
+
+    /**
+     * ============================================================================
+     * 13. MOBILE MENU & MODAL KEYBOARD SHORTCUTS
+     * ============================================================================
+     */
+    function toggleMobileMenu() {
+      document.getElementById('mobile-menu').classList.toggle('hidden');
+    }
+
+    function closeMobileMenu() {
+      document.getElementById('mobile-menu').classList.add('hidden');
+    }
+
+    document.addEventListener('keydown', e => {
+      if (e.key === 'Escape') {
+        closeProductModal();
+        closeWishlistDrawer();
+        closeMobileMenu();
+      }
+    });
+
+    // Boot application
+    window.addEventListener('DOMContentLoaded', initApp);
+  </script>
+</body>
+</html>
